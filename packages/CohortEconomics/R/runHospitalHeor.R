@@ -63,9 +63,18 @@ runHospitalHeor <- function(
   jurisdiction <- match.arg(jurisdiction)
   ungroupedPolicy <- match.arg(ungroupedPolicy)
 
+  # Build lightweight subject union filter for readiness & cost materialization scoping
+  studySubjectScope <- NULL
+  if (all(c(targetCohort, comparatorCohort) %in% names(cdm))) {
+    tSubs <- cdm[[targetCohort]] |> dplyr::select("subject_id") |> dplyr::distinct() |> dplyr::collect()
+    cSubs <- cdm[[comparatorCohort]] |> dplyr::select("subject_id") |> dplyr::distinct() |> dplyr::collect()
+    studySubjectScope <- tibble::tibble(subject_id = unique(c(tSubs$subject_id, cSubs$subject_id)))
+  }
+
   # Step 1: Assess hospital HE readiness
   readiness <- CohortReadiness::assessHeReadiness(
     cdm = cdm,
+    cohort = studySubjectScope,
     jurisdiction = jurisdiction
   )
 
@@ -89,6 +98,7 @@ runHospitalHeor <- function(
   cdmPrepared <- CohortCosts::prepareHospitalCosts(
     cdm = cdm,
     readiness = readiness,
+    cohort = studySubjectScope,
     jurisdiction = jurisdiction,
     priceYear = priceYear,
     ungroupedPolicy = ungroupedPolicy,

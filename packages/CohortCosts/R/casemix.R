@@ -337,6 +337,7 @@ resolveCasemix <- function(
     visit_concept_ids = inpatientConcepts,
     visit_ids = inpVo$visit_occurrence_id,
     principal = resolvedPrincipal,
+    vocabulary_fallback = isTRUE(rp$vocabulary_fallback),
     tables = ver
   )
   msDf <- msRes |>

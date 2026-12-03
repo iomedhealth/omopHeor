@@ -178,22 +178,26 @@ prepareHospitalCosts <- function(
     settingSchedule$unit_cost[settingSchedule$domain == dom][1]
   }
 
-  voDf <- cdm$visit_occurrence |>
+  subIdVec <- NULL
+  if (!is.null(cohort)) {
+    cohortTbl <- if (is.character(cohort)) cdm[[cohort]] else cohort
+    pCol <- if ("subject_id" %in% colnames(cohortTbl)) "subject_id" else "person_id"
+    subIds <- cohortTbl |> dplyr::select(pid = dplyr::all_of(pCol)) |> dplyr::distinct() |> dplyr::collect()
+    subIdVec <- as.integer(subIds$pid)
+  }
+
+  voQuery <- cdm$visit_occurrence |>
     dplyr::select(
       "visit_occurrence_id",
       "person_id",
       "visit_concept_id",
       "visit_start_date",
       dplyr::any_of(c("visit_end_date", "provider_id"))
-    ) |>
-    dplyr::collect()
-
-  if (!is.null(cohort)) {
-    cohortTbl <- if (is.character(cohort)) cdm[[cohort]] else cohort
-    pCol <- if ("subject_id" %in% colnames(cohortTbl)) "subject_id" else "person_id"
-    subIds <- cohortTbl |> dplyr::select(pid = dplyr::all_of(pCol)) |> dplyr::distinct() |> dplyr::collect()
-    voDf <- voDf |> dplyr::filter(.data$person_id %in% subIds$pid)
+    )
+  if (!is.null(subIdVec)) {
+    voQuery <- voQuery |> dplyr::filter(.data$person_id %in% !!subIdVec)
   }
+  voDf <- voQuery |> dplyr::collect()
 
   provDf <- if ("provider" %in% names(cdm)) {
     pTmp <- cdm$provider |>
@@ -333,13 +337,16 @@ prepareHospitalCosts <- function(
     useVdAmb <- identical(encGrain, "visit_detail") && "visit_detail" %in% names(cdm)
     vdAmb <- tibble::tibble()
     if (useVdAmb) {
-      vdRaw <- cdm$visit_detail |>
+      vdQuery <- cdm$visit_detail |>
         dplyr::select(
           "visit_detail_id",
           "person_id",
           dplyr::any_of(c("visit_occurrence_id", "visit_detail_concept_id", "visit_detail_start_date", "provider_id"))
-        ) |>
-        dplyr::collect()
+        )
+      if (!is.null(subIdVec)) {
+        vdQuery <- vdQuery |> dplyr::filter(.data$person_id %in% !!subIdVec)
+      }
+      vdRaw <- vdQuery |> dplyr::collect()
       if ("visit_occurrence_id" %in% colnames(vdRaw)) {
         vdAmb <- vdRaw |>
           dplyr::filter(.data$visit_occurrence_id %in% ambVo$visit_occurrence_id)
@@ -467,12 +474,12 @@ prepareHospitalCosts <- function(
 
   # --- E. Unbundled Ambulatory Procedures (excluding inpatient stays already bundled in DRG/HRG) ---
   if ("procedure_occurrence" %in% names(cdm)) {
-    pDf <- cdm$procedure_occurrence |>
-      dplyr::select("procedure_occurrence_id", "person_id", dplyr::any_of("visit_occurrence_id")) |>
-      dplyr::collect()
-    if (!is.null(cohort)) {
-      pDf <- pDf |> dplyr::filter(.data$person_id %in% unique(voDf$person_id))
+    pQuery <- cdm$procedure_occurrence |>
+      dplyr::select("procedure_occurrence_id", "person_id", dplyr::any_of("visit_occurrence_id"))
+    if (!is.null(subIdVec)) {
+      pQuery <- pQuery |> dplyr::filter(.data$person_id %in% !!subIdVec)
     }
+    pDf <- pQuery |> dplyr::collect()
     if ("visit_occurrence_id" %in% colnames(pDf)) {
       pDf <- pDf |> dplyr::filter(is.na(.data$visit_occurrence_id) | !.data$visit_occurrence_id %in% costedInpatientVisitIds)
     }

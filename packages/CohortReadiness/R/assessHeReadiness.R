@@ -144,7 +144,7 @@ assessHeReadiness <- function(
   }
 
   # Probe 2: Visit structure & grain (visit_occurrence vs visit_detail)
-  voDf <- cdm$visit_occurrence |>
+  voQuery <- cdm$visit_occurrence |>
     dplyr::select(
       "visit_occurrence_id",
       "person_id",
@@ -163,12 +163,11 @@ assessHeReadiness <- function(
         "discharged_to_source_value",
         "discharge_to_source_value"
       ))
-    ) |>
-    dplyr::collect()
-
+    )
   if (!is.null(scopedPersonIds)) {
-    voDf <- voDf |> dplyr::filter(.data$person_id %in% scopedPersonIds)
+    voQuery <- voQuery |> dplyr::filter(.data$person_id %in% !!scopedPersonIds)
   }
+  voDf <- voQuery |> dplyr::collect()
   if (!is.null(studyRange) && length(studyRange) == 2L) {
     sStart <- as.Date(studyRange[1])
     sEnd <- as.Date(studyRange[2])
@@ -214,7 +213,7 @@ assessHeReadiness <- function(
   vdDf <- tibble::tibble()
 
   if (vdExists) {
-    vdDf <- cdm$visit_detail |>
+    vdQuery <- cdm$visit_detail |>
       dplyr::select(
         "visit_detail_id",
         "person_id",
@@ -225,11 +224,11 @@ assessHeReadiness <- function(
           "visit_detail_end_date",
           "provider_id"
         ))
-      ) |>
-      dplyr::collect()
+      )
     if (!is.null(scopedPersonIds)) {
-      vdDf <- vdDf |> dplyr::filter(.data$person_id %in% scopedPersonIds)
+      vdQuery <- vdQuery |> dplyr::filter(.data$person_id %in% !!scopedPersonIds)
     }
+    vdDf <- vdQuery |> dplyr::collect()
     nVd <- nrow(vdDf)
     if (nVo > 0L && nVd > 0L) {
       vdVoRatio <- round(nVd / nVo, 2)
@@ -409,7 +408,7 @@ assessHeReadiness <- function(
 
     # Check diagnoses linked to inpatient stays
     if ("condition_occurrence" %in% tblNames) {
-      condDf <- cdm$condition_occurrence |>
+      condQuery <- cdm$condition_occurrence |>
         dplyr::select(
           "person_id",
           dplyr::any_of(c(
@@ -420,11 +419,11 @@ assessHeReadiness <- function(
             "condition_type_concept_id",
             "condition_start_date"
           ))
-        ) |>
-        dplyr::collect()
+        )
       if (!is.null(scopedPersonIds)) {
-        condDf <- condDf |> dplyr::filter(.data$person_id %in% scopedPersonIds)
+        condQuery <- condQuery |> dplyr::filter(.data$person_id %in% !!scopedPersonIds)
       }
+      condDf <- condQuery |> dplyr::collect()
 
       inpCond <- if ("visit_occurrence_id" %in% colnames(condDf) && any(!is.na(condDf$visit_occurrence_id))) {
         condDf |> dplyr::filter(.data$visit_occurrence_id %in% inpStays$visit_occurrence_id)
@@ -592,9 +591,22 @@ assessHeReadiness <- function(
   nIcd10cm <- sum(as.integer(dxVocabCounts[names(dxVocabCounts) %in% c("ICD10CM", "CIE10ES")]))
   nIcd10pcs <- sum(as.integer(prVocabCounts[names(prVocabCounts) %in% c("ICD10PCS", "CIE10ES")]))
 
-  grouperSystem <- if (nOpcs4 > 0L || (nIcd10uk > 0L && nIcd10cm == 0L)) {
+  useVocabFallback <- FALSE
+  if (nIcd10cm == 0L && nIcd10uk == 0L && "SNOMED" %in% names(dxVocabCounts) &&
+    "concept_relationship" %in% tblNames && "concept" %in% tblNames) {
+    nCr <- cdm$concept_relationship |>
+      dplyr::filter(.data$relationship_id == "Maps to") |>
+      utils::head(5L) |>
+      dplyr::collect() |>
+      nrow()
+    if (nCr > 0L) {
+      useVocabFallback <- TRUE
+    }
+  }
+
+  grouperSystem <- if (nIcd10uk > 0L) {
     "hrg4plus"
-  } else if (nIcd10cm > 0L || nIcd10pcs > 0L) {
+  } else if (nIcd10cm > 0L || useVocabFallback) {
     "msdrg"
   } else {
     "none"
@@ -771,6 +783,7 @@ assessHeReadiness <- function(
     specialty_mode = specialtyMode,
     granularity_ratio = granRatio,
     grouper_system = grouperSystem,
+    vocabulary_fallback = useVocabFallback,
     principal_strategy = principalStrategy,
     cost_strategy = costStrategy,
     detected_drg_vocab = detectedDrgVocab,
