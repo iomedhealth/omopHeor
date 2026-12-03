@@ -2,6 +2,7 @@
 ^\.Rproj\.user$
 ^cran-comments\.md$
 ^data(/.*)?$
+^data-raw(/.*)?$
 ^dags(/.*)?$
 ^scripts(/.*)?$
 ^packages(/.*)?$

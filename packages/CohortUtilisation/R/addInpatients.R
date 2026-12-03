@@ -4,7 +4,7 @@
 #' @param indexDate Date variable in `x` anchoring the observation window. Default: `"cohort_start_date"`.
 #' @param censorDate Optional date variable in `x` to censor observation.
 #' @param window A named or unnamed list of 2-element numeric vectors. Default: `list(c(-365, -1), c(0, 365))`.
-#' @param visitConceptIds OMOP visit concept IDs for general inpatient stays. Default: `c(9201L, 8717L, 581379L)`.
+#' @param visitConceptIds OMOP visit concept IDs for general inpatient stays. Default: `c(9201L, 262L, 8717L, 581379L)`.
 #' @param icuConceptIds OMOP visit concept IDs for ICU stays. Default: `32037L`.
 #' @param icuSpecialtyConceptIds OMOP provider specialty concept IDs for ICU stays. Default: `c(38004500L)`.
 #' @param stratifySpecialty Logical; whether to compute specialty breakdown. Default: `FALSE`.
@@ -25,7 +25,7 @@ addInpatients <- function(
   indexDate = "cohort_start_date",
   censorDate = NULL,
   window = list(c(-365, -1), c(0, 365)),
-  visitConceptIds = c(9201L, 8717L, 581379L),
+  visitConceptIds = c(9201L, 262L, 8717L, 581379L),
   icuConceptIds = 32037L,
   icuSpecialtyConceptIds = c(38004500L),
   stratifySpecialty = FALSE,

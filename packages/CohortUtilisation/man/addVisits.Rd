@@ -15,7 +15,7 @@ addVisits(
   icuSpecialtyConceptIds = c(38004500L),
   emergencySpecialtyConceptIds = c(38004510L),
   specialties = NULL,
-  inpatientVisitConceptIds = c(9201L, 8717L, 581379L),
+  inpatientVisitConceptIds = c(9201L, 262L, 8717L, 581379L),
   outpatientVisitConceptIds = c(9202L, 581477L),
   emergencyVisitConceptIds = c(9203L, 262L, 581478L),
   icuConceptIds = 32037L,
@@ -24,6 +24,7 @@ addVisits(
   collapseGap = NULL,
   countBy = c("days", "records"),
   collapseOverlapping = TRUE,
+  grain = c("visit_occurrence", "visit_detail", "auto"),
   name = NULL
 )
 }
@@ -48,7 +49,7 @@ addVisits(
 
 \item{specialties}{Optional named list of integer vectors of OMOP specialty concept IDs for granular specialty breakdown. Default: \code{NULL}.}
 
-\item{inpatientVisitConceptIds}{OMOP visit concept IDs for inpatient stays. Default: \code{c(9201L, 8717L, 581379L)}.}
+\item{inpatientVisitConceptIds}{OMOP visit concept IDs for inpatient stays. Default: \code{c(9201L, 262L, 8717L, 581379L)}.}
 
 \item{outpatientVisitConceptIds}{OMOP visit concept IDs for outpatient care. Default: \code{c(9202L, 581477L)}.}
 
@@ -65,6 +66,8 @@ addVisits(
 \item{countBy}{Character scalar specifying count granularity: \code{"days"} to count distinct visit start dates, or \code{"records"} to count raw database rows. Default: \code{"days"}.}
 
 \item{collapseOverlapping}{Logical; whether to collapse same-day and overlapping visits. If \code{FALSE}, forces \code{countBy = "records"}. Default: \code{TRUE}.}
+
+\item{grain}{Outpatient/primary care encounter grain: \code{"visit_occurrence"} (default), \code{"visit_detail"}, or \code{"auto"}.}
 
 \item{name}{Name of the new table in the write schema. If NULL, a temporary table is returned.}
 }

@@ -12,7 +12,12 @@ addCosts(
   costField = "total_paid",
   domains = c("Inpatient", "Outpatient", "Drug", "Procedure"),
   nameStyle = "cost_{domain}_{window_name}",
-  name = NULL
+  name = NULL,
+  fallback = FALSE,
+  jurisdiction = c("auto", "es_sns", "uk_nhs", "us_cms"),
+  priceYear = 2026L,
+  readiness = NULL,
+  ungroupedPolicy = c("exclude_from_cost", "impute_specialty_los", "zero")
 )
 }
 \arguments{
@@ -31,6 +36,20 @@ addCosts(
 \item{nameStyle}{Column naming pattern. Default: \code{"cost_{domain}_{window_name}"}.}
 
 \item{name}{Name of the new table in the write schema. If NULL, a temporary table is returned.}
+
+\item{fallback}{Logical; if \code{TRUE} and \code{cdm$cost} is absent or contains no positive
+financials, dynamically resolves DRG/HRG casemix (\code{opendrg}) and applies bundled
+reference tariffs via \code{\link[=prepareHospitalCosts]{prepareHospitalCosts()}}. Default: \code{FALSE}.}
+
+\item{jurisdiction}{Healthcare jurisdiction for fallback tariffs (\code{"auto"},
+\code{"es_sns"}, \code{"uk_nhs"}, \code{"us_cms"}). Default: \code{"auto"}.}
+
+\item{priceYear}{Integer target price year for fallback tariffs. Default: \code{2026L}.}
+
+\item{readiness}{Optional \code{omopheor_readiness} object from \code{CohortReadiness::assessHeReadiness()}.}
+
+\item{ungroupedPolicy}{Handling of ungrouped inpatient stays when \code{fallback = TRUE}:
+\code{"exclude_from_cost"}, \code{"impute_specialty_los"}, or \code{"zero"}.}
 }
 \value{
 The cohort table \code{x} with added direct medical cost columns.

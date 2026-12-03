@@ -4,8 +4,8 @@ test_that("resolveTargets correctly maps targets to relative paths", {
   source(scriptPath, local = TRUE)
 
   # Wave 1
-  expect_equal(resolveTargets("wave1"), c("packages/CohortUtilisation", "packages/CohortCosts"))
-  expect_equal(resolveTargets("foundation"), c("packages/CohortUtilisation", "packages/CohortCosts"))
+  expect_equal(resolveTargets("wave1"), c("packages/CohortReadiness", "packages/CohortUtilisation", "packages/CohortCosts"))
+  expect_equal(resolveTargets("foundation"), c("packages/CohortReadiness", "packages/CohortUtilisation", "packages/CohortCosts"))
 
   # Wave 2
   expect_equal(resolveTargets("wave2"), c("packages/CohortEconomics"))
@@ -17,11 +17,12 @@ test_that("resolveTargets correctly maps targets to relative paths", {
   expect_equal(resolveTargets("omopHeor"), c("."))
 
   # Single packages
+  expect_equal(resolveTargets("CohortReadiness"), c("packages/CohortReadiness"))
   expect_equal(resolveTargets("CohortUtilisation"), c("packages/CohortUtilisation"))
   expect_equal(resolveTargets("CohortCosts"), c("packages/CohortCosts"))
 
   # All
-  expect_equal(resolveTargets("all"), c("packages/CohortUtilisation", "packages/CohortCosts", "packages/CohortEconomics", "."))
+  expect_equal(resolveTargets("all"), c("packages/CohortReadiness", "packages/CohortUtilisation", "packages/CohortCosts", "packages/CohortEconomics", "."))
 
   # Error handling
   expect_error(resolveTargets("invalid_target"))

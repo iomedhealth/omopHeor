@@ -24,14 +24,35 @@ articles:
   - title: "Deep Dives"
     navbar: "Deep Dives"
     contents:
+      - hospital-readiness-heor
       - hcru_logic
 reference:
+  - title: "Gate 0: Health Economic Readiness"
+    desc: "Feasibility probes, encounter grain detection, and automated HEOR routing."
+    contents:
+      - CohortReadiness::assessHeReadiness
+      - CohortReadiness::isHeReady
+      - CohortReadiness::routingPlan
+      - CohortReadiness::summariseHeReadiness
+      - CohortReadiness::tableHeReadiness
+      - CohortReadiness::plotHeReadiness
   - title: "Stage 1: Cohort Generation"
     desc: "Functions for defining, initializing, and building care episodes."
     contents:
       - CohortEconomics::init
+      - CohortEconomics::runHospitalHeor
       - CohortUtilisation::compute_hospitalization_cohorts
       - CohortUtilisation::computeInfusionCohorts
+      - CohortUtilisation::computeVisitCohorts
+  - title: "Stage 2: Casemix Grouping & Reference Tariffs"
+    desc: "Dynamic DRG/HRG resolution via opendrg and multi-country reference tariff schedules."
+    contents:
+      - CohortCosts::resolveCasemix
+      - CohortCosts::prepareHospitalCosts
+      - CohortCosts::costProvenance
+      - CohortCosts::getReferenceTariffs
+      - CohortCosts::inflateCosts
+      - CohortCosts::normalizeCasemixCode
   - title: "Stage 2: Cohort Utilization & Cost Enrichers"
     desc: "In-database cohort enrichment verbs following PatientProfiles patterns."
     contents:
@@ -71,8 +92,10 @@ reference:
       - CohortEconomics::plot_ceac
       - CohortEconomics::plot_plane
       - CohortEconomics::table_summary
-  - title: "Mock Data & Testing Utilities"
-    desc: "Helpers for creating synthetic in-memory OMOP CDM test references."
+  - title: "Mock Data & Re-Exports"
+    desc: "Helpers for creating synthetic in-memory OMOP CDM test references and umbrella re-exports."
     contents:
       - mockOmopHeor
+      - mockHospitalCdm
       - mockHERMES
+      - reexports

@@ -3,6 +3,18 @@
 \docType{import}
 \name{reexports}
 \alias{reexports}
+\alias{assessHeReadiness}
+\alias{assess_he_readiness}
+\alias{isHeReady}
+\alias{is_he_ready}
+\alias{routingPlan}
+\alias{routing_plan}
+\alias{summariseHeReadiness}
+\alias{summarise_he_readiness}
+\alias{tableHeReadiness}
+\alias{table_he_readiness}
+\alias{plotHeReadiness}
+\alias{plot_he_readiness}
 \alias{addInpatients}
 \alias{addHospitalizations}
 \alias{addInpatient}
@@ -26,10 +38,24 @@
 \alias{summariseCosts}
 \alias{tableCosts}
 \alias{plotCosts}
+\alias{resolveCasemix}
+\alias{resolve_casemix}
+\alias{prepareHospitalCosts}
+\alias{prepare_hospital_costs}
+\alias{costProvenance}
+\alias{cost_provenance}
+\alias{getReferenceTariffs}
+\alias{get_reference_tariffs}
+\alias{inflateCosts}
+\alias{inflate_costs}
+\alias{normalizeCasemixCode}
+\alias{normalize_casemix_code}
 \alias{init}
 \alias{summarise_baseline}
 \alias{extract_hcru}
 \alias{extractHcru}
+\alias{runHospitalHeor}
+\alias{run_hospital_heor}
 \alias{fit_ps}
 \alias{adjust_ps}
 \alias{assess_balance}
@@ -46,9 +72,11 @@ These objects are imported from other packages. Follow the links
 below to see their documentation.
 
 \describe{
-  \item{CohortCosts}{\code{\link[CohortCosts:addCosts]{addCosts()}}, \code{\link[CohortCosts:plotCosts]{plotCosts()}}, \code{\link[CohortCosts:summariseCosts]{summariseCosts()}}, \code{\link[CohortCosts:tableCosts]{tableCosts()}}}
+  \item{CohortCosts}{\code{\link[CohortCosts:addCosts]{addCosts()}}, \code{\link[CohortCosts:cost_provenance]{cost_provenance()}}, \code{\link[CohortCosts:costProvenance]{costProvenance()}}, \code{\link[CohortCosts:get_reference_tariffs]{get_reference_tariffs()}}, \code{\link[CohortCosts:getReferenceTariffs]{getReferenceTariffs()}}, \code{\link[CohortCosts:inflate_costs]{inflate_costs()}}, \code{\link[CohortCosts:inflateCosts]{inflateCosts()}}, \code{\link[CohortCosts:normalize_casemix_code]{normalize_casemix_code()}}, \code{\link[CohortCosts:normalizeCasemixCode]{normalizeCasemixCode()}}, \code{\link[CohortCosts:plotCosts]{plotCosts()}}, \code{\link[CohortCosts:prepare_hospital_costs]{prepare_hospital_costs()}}, \code{\link[CohortCosts:prepareHospitalCosts]{prepareHospitalCosts()}}, \code{\link[CohortCosts:resolve_casemix]{resolve_casemix()}}, \code{\link[CohortCosts:resolveCasemix]{resolveCasemix()}}, \code{\link[CohortCosts:summariseCosts]{summariseCosts()}}, \code{\link[CohortCosts:tableCosts]{tableCosts()}}}
 
-  \item{CohortEconomics}{\code{\link[CohortEconomics:adjust_ps]{adjust_ps()}}, \code{\link[CohortEconomics:assess_balance]{assess_balance()}}, \code{\link[CohortEconomics:compile_trajectories]{compile_trajectories()}}, \code{\link[CohortEconomics:extract_hcru]{extract_hcru()}}, \code{\link[CohortEconomics:extractHcru]{extractHcru()}}, \code{\link[CohortEconomics:fit_ps]{fit_ps()}}, \code{\link[CohortEconomics:init]{init()}}, \code{\link[CohortEconomics:plot_ceac]{plot_ceac()}}, \code{\link[CohortEconomics:plot_plane]{plot_plane()}}, \code{\link[CohortEconomics:run_cea]{run_cea()}}, \code{\link[CohortEconomics:simulate_economics]{simulate_economics()}}, \code{\link[CohortEconomics:summarise_baseline]{summarise_baseline()}}, \code{\link[CohortEconomics:table_summary]{table_summary()}}}
+  \item{CohortEconomics}{\code{\link[CohortEconomics:adjust_ps]{adjust_ps()}}, \code{\link[CohortEconomics:assess_balance]{assess_balance()}}, \code{\link[CohortEconomics:compile_trajectories]{compile_trajectories()}}, \code{\link[CohortEconomics:extract_hcru]{extract_hcru()}}, \code{\link[CohortEconomics:extractHcru]{extractHcru()}}, \code{\link[CohortEconomics:fit_ps]{fit_ps()}}, \code{\link[CohortEconomics:init]{init()}}, \code{\link[CohortEconomics:plot_ceac]{plot_ceac()}}, \code{\link[CohortEconomics:plot_plane]{plot_plane()}}, \code{\link[CohortEconomics:run_cea]{run_cea()}}, \code{\link[CohortEconomics:run_hospital_heor]{run_hospital_heor()}}, \code{\link[CohortEconomics:runHospitalHeor]{runHospitalHeor()}}, \code{\link[CohortEconomics:simulate_economics]{simulate_economics()}}, \code{\link[CohortEconomics:summarise_baseline]{summarise_baseline()}}, \code{\link[CohortEconomics:table_summary]{table_summary()}}}
+
+  \item{CohortReadiness}{\code{\link[CohortReadiness:assess_he_readiness]{assess_he_readiness()}}, \code{\link[CohortReadiness:assessHeReadiness]{assessHeReadiness()}}, \code{\link[CohortReadiness:is_he_ready]{is_he_ready()}}, \code{\link[CohortReadiness:isHeReady]{isHeReady()}}, \code{\link[CohortReadiness:plot_he_readiness]{plot_he_readiness()}}, \code{\link[CohortReadiness:plotHeReadiness]{plotHeReadiness()}}, \code{\link[CohortReadiness:routing_plan]{routing_plan()}}, \code{\link[CohortReadiness:routingPlan]{routingPlan()}}, \code{\link[CohortReadiness:summarise_he_readiness]{summarise_he_readiness()}}, \code{\link[CohortReadiness:summariseHeReadiness]{summariseHeReadiness()}}, \code{\link[CohortReadiness:table_he_readiness]{table_he_readiness()}}, \code{\link[CohortReadiness:tableHeReadiness]{tableHeReadiness()}}}
 
   \item{CohortUtilisation}{\code{\link[CohortUtilisation:addEmergency]{addEmergency()}}, \code{\link[CohortUtilisation:addEmergencyCare]{addEmergencyCare()}}, \code{\link[CohortUtilisation:addEmergencyVisits]{addEmergencyVisits()}}, \code{\link[CohortUtilisation:addHospitalizations]{addHospitalizations()}}, \code{\link[CohortUtilisation:addIcuStays]{addIcuStays()}}, \code{\link[CohortUtilisation:addInpatient]{addInpatient()}}, \code{\link[CohortUtilisation:addInpatients]{addInpatients()}}, \code{\link[CohortUtilisation:addOutpatientVisits]{addOutpatientVisits()}}, \code{\link[CohortUtilisation:addPrescriptions]{addPrescriptions()}}, \code{\link[CohortUtilisation:addProcedures]{addProcedures()}}, \code{\link[CohortUtilisation:addVisits]{addVisits()}}, \code{\link[CohortUtilisation:compute_hospitalization_cohorts]{compute_hospitalization_cohorts()}}, \code{\link[CohortUtilisation:compute_visit_cohorts]{compute_visit_cohorts()}}, \code{\link[CohortUtilisation:computeHospitalizationCohorts]{computeHospitalizationCohorts()}}, \code{\link[CohortUtilisation:computeInfusionCohorts]{computeInfusionCohorts()}}, \code{\link[CohortUtilisation:computeVisitCohorts]{computeVisitCohorts()}}, \code{\link[CohortUtilisation:plotUtilization]{plotUtilization()}}, \code{\link[CohortUtilisation:summariseUtilization]{summariseUtilization()}}, \code{\link[CohortUtilisation:tableUtilization]{tableUtilization()}}}
 }}

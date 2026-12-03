@@ -24,7 +24,7 @@
 #' @param emergencyVisitConceptIds OMOP visit concept IDs for emergency care. Default: `c(9203L, 262L, 581478L)`.
 #' @param emergencySpecialtyConceptIds OMOP provider specialty concept IDs for emergency medicine. Default: `c(38004510L)`.
 #' @param outpatientVisitConceptIds OMOP visit concept IDs for outpatient care. Default: `c(9202L, 581477L)`.
-#' @param inpatientVisitConceptIds OMOP visit concept IDs for general inpatient stays. Default: `c(9201L, 8717L, 581379L)`.
+#' @param inpatientVisitConceptIds OMOP visit concept IDs for general inpatient stays. Default: `c(9201L, 262L, 8717L, 581379L)`.
 #' @param icuConceptIds OMOP visit concept IDs for ICU stays. Default: `32037L`.
 #' @param icuSpecialtyConceptIds OMOP provider specialty concept IDs for ICU stays. Default: `c(38004500L)`.
 #' @param gapDays Integer scalar >= 0. Maximum gap in days between contiguous inpatient/ICU stays
@@ -52,7 +52,7 @@ computeVisitCohorts <- function(
   emergencyVisitConceptIds = c(9203L, 262L, 581478L),
   emergencySpecialtyConceptIds = c(38004510L),
   outpatientVisitConceptIds = c(9202L, 581477L),
-  inpatientVisitConceptIds = c(9201L, 8717L, 581379L),
+  inpatientVisitConceptIds = c(9201L, 262L, 8717L, 581379L),
   icuConceptIds = 32037L,
   icuSpecialtyConceptIds = c(38004500L),
   gapDays = 1L,

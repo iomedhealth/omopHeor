@@ -24,6 +24,14 @@
 #' @param count_by Character scalar, either `"days"` or `"records"` (default `"days"`).
 #' @param gap_days Integer scalar >= 0. Maximum gap in days between contiguous stays to collapse into a single episode (default `1L`).
 #' @param gapDays Optional alias for `gap_days`.
+#' @param fallback_costs Logical; if `TRUE` and `cdm$cost` is absent or contains no
+#'   positive financials, resolves DRG/HRG casemix and applies bundled reference
+#'   tariffs via `CohortCosts::prepareHospitalCosts()`. Default: `FALSE`.
+#' @param jurisdiction Jurisdiction for fallback tariffs (`"auto"`, `"es_sns"`,
+#'   `"uk_nhs"`, `"us_cms"`). Default: `"auto"`.
+#' @param price_year Integer target price year for fallback tariffs. Default: `2026L`.
+#' @param ungrouped_policy Handling of ungrouped inpatient stays when `fallback_costs = TRUE`:
+#'   `"impute_specialty_los"`, `"exclude_from_cost"`, or `"zero"`.
 #'
 #' @return An `omopheor_hcru` (`hermes_hcru`) object enriched with `study$costs` and `study$hcru`.
 #'
@@ -41,7 +49,11 @@ extract_hcru <- function(
   persistence = FALSE,
   count_by = c("days", "records"),
   gap_days = 1L,
-  gapDays = NULL
+  gapDays = NULL,
+  fallback_costs = FALSE,
+  jurisdiction = c("auto", "es_sns", "uk_nhs", "us_cms"),
+  price_year = 2026L,
+  ungrouped_policy = c("impute_specialty_los", "exclude_from_cost", "zero")
 ) {
   # ==============================================================================
   # 5-Domain HCRU & Direct Medical Cost Extraction Architecture
@@ -209,7 +221,7 @@ extract_hcru <- function(
   }
 
   inp_visits <- visit_raw |>
-    dplyr::filter(.data$visit_concept_id %in% c(9201L, 32037L, 8717L, 581379L)) |>
+    dplyr::filter(.data$visit_concept_id %in% c(9201L, 262L, 32037L, 8717L, 581379L)) |>
     dplyr::mutate(
       event_date = .data$visit_start_date,
       end_date = dplyr::coalesce(.data$visit_end_date, .data$visit_start_date),
@@ -468,6 +480,32 @@ extract_hcru <- function(
   }
 
   # 8. Financial Linkage
+  jurisdiction <- match.arg(jurisdiction)
+  ungrouped_policy <- match.arg(ungrouped_policy)
+  if (isTRUE(fallback_costs)) {
+    needsFallback <- !"cost" %in% names(cdm)
+    if (!needsFallback) {
+      cProbe <- cdm$cost |> dplyr::collect()
+      colCheck <- if (cost_field %in% colnames(cProbe)) cost_field else "total_paid"
+      needsFallback <- nrow(cProbe) == 0L ||
+        !colCheck %in% colnames(cProbe) ||
+        !any(!is.na(cProbe[[colCheck]]) & as.numeric(cProbe[[colCheck]]) > 0)
+    }
+    if (needsFallback) {
+      cdm <- CohortCosts::prepareHospitalCosts(
+        cdm = cdm,
+        readiness = study$readiness,
+        jurisdiction = jurisdiction,
+        priceYear = price_year,
+        ungroupedPolicy = ungrouped_policy,
+        name = "cost",
+        overwrite = TRUE
+      )
+      study$cdm <- cdm
+    }
+  }
+  study$cost_provenance <- CohortCosts::costProvenance(cdm)
+
   if (!"cost" %in% names(cdm)) {
     warning("Missing 'cost' table in CDM. Skipping cost extraction.")
     costs <- tibble::tibble(
@@ -634,6 +672,9 @@ extract_hcru <- function(
 #' @param count_by Backward compatible snake_case parameter.
 #' @param gapDays Integer scalar >= 0. Maximum gap in days between contiguous stays to collapse into a single episode (default `1L`).
 #' @param gap_days Backward compatible snake_case parameter.
+#' @param fallbackCosts Logical; if `TRUE`, dynamically computes DRG/HRG casemix and reference costs when `cdm$cost` is absent. Default: `FALSE`.
+#' @param priceYear Integer target price year for fallback tariffs. Default: `2026L`.
+#' @param ungroupedPolicy Handling of ungrouped inpatient stays when `fallbackCosts = TRUE`.
 #' @export
 extractHcru <- function(
   study,
@@ -649,7 +690,11 @@ extractHcru <- function(
   countBy = c("days", "records"),
   gapDays = 1L,
   count_by = NULL,
-  gap_days = NULL
+  gap_days = NULL,
+  fallbackCosts = FALSE,
+  jurisdiction = c("auto", "es_sns", "uk_nhs", "us_cms"),
+  priceYear = 2026L,
+  ungroupedPolicy = c("impute_specialty_los", "exclude_from_cost", "zero")
 ) {
   cb <- if (!is.null(count_by)) count_by else countBy
   gd <- if (!is.null(gap_days)) gap_days else gapDays
@@ -665,6 +710,10 @@ extractHcru <- function(
     calculate_readmissions = calculateReadmissions,
     persistence = persistence,
     count_by = cb,
-    gap_days = gd
+    gap_days = gd,
+    fallback_costs = fallbackCosts,
+    jurisdiction = jurisdiction,
+    price_year = priceYear,
+    ungrouped_policy = ungroupedPolicy
   )
 }

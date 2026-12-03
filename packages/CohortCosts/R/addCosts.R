@@ -8,6 +8,15 @@
 #' @param domains Clinical domains to extract. Default: `c("Inpatient", "Outpatient", "Drug", "Procedure")`.
 #' @param nameStyle Column naming pattern. Default: `"cost_{domain}_{window_name}"`.
 #' @param name Name of the new table in the write schema. If NULL, a temporary table is returned.
+#' @param fallback Logical; if `TRUE` and `cdm$cost` is absent or contains no positive
+#'   financials, dynamically resolves DRG/HRG casemix (`opendrg`) and applies bundled
+#'   reference tariffs via [prepareHospitalCosts()]. Default: `FALSE`.
+#' @param jurisdiction Healthcare jurisdiction for fallback tariffs (`"auto"`,
+#'   `"es_sns"`, `"uk_nhs"`, `"us_cms"`). Default: `"auto"`.
+#' @param priceYear Integer target price year for fallback tariffs. Default: `2026L`.
+#' @param readiness Optional `omopheor_readiness` object from `CohortReadiness::assessHeReadiness()`.
+#' @param ungroupedPolicy Handling of ungrouped inpatient stays when `fallback = TRUE`:
+#'   `"exclude_from_cost"`, `"impute_specialty_los"`, or `"zero"`.
 #'
 #' @return The cohort table `x` with added direct medical cost columns.
 #' @export
@@ -19,7 +28,12 @@ addCosts <- function(
   costField = "total_paid",
   domains = c("Inpatient", "Outpatient", "Drug", "Procedure"),
   nameStyle = "cost_{domain}_{window_name}",
-  name = NULL
+  name = NULL,
+  fallback = FALSE,
+  jurisdiction = c("auto", "es_sns", "uk_nhs", "us_cms"),
+  priceYear = 2026L,
+  readiness = NULL,
+  ungroupedPolicy = c("exclude_from_cost", "impute_specialty_los", "zero")
 ) {
   # ==============================================================================
   # Polymorphic OMOP COST Table Linkage Architecture
@@ -76,6 +90,33 @@ addCosts <- function(
   }
 
   cohort_sub_ids <- unique(cohort_df[[person_col]])
+  jurisdiction <- match.arg(jurisdiction)
+  ungroupedPolicy <- match.arg(ungroupedPolicy)
+
+  # Optional automated DRG / reference-tariff fallback when cdm$cost is absent or zero-valued
+  if (isTRUE(fallback)) {
+    needsFallback <- !"cost" %in% names(cdm)
+    if (!needsFallback) {
+      cProbe <- cdm$cost |> dplyr::collect()
+      colCheck <- if (costField %in% colnames(cProbe)) costField else "total_paid"
+      needsFallback <- nrow(cProbe) == 0L ||
+        !colCheck %in% colnames(cProbe) ||
+        !any(!is.na(cProbe[[colCheck]]) & as.numeric(cProbe[[colCheck]]) > 0)
+    }
+    if (needsFallback) {
+      cdm <- prepareHospitalCosts(
+        cdm = cdm,
+        readiness = readiness,
+        cohort = x,
+        jurisdiction = jurisdiction,
+        priceYear = priceYear,
+        ungroupedPolicy = ungroupedPolicy,
+        name = "cost",
+        overwrite = TRUE
+      )
+    }
+  }
+  provMeta <- attr(cdm, "cost_provenance")
 
   # Step 2: Handle missing or empty OMOP cost table gracefully
   if (!"cost" %in% names(cdm)) {
@@ -120,7 +161,7 @@ addCosts <- function(
           dplyr::filter(.data$cost_domain_id == "Visit") |>
           dplyr::inner_join(v_df, by = c("cost_event_id" = "visit_occurrence_id")) |>
           dplyr::mutate(
-            cost_domain = as.character(ifelse(.data$visit_concept_id %in% c(9201L, 8717L, 581379L, 32037L), "Inpatient", "Outpatient")),
+            cost_domain = as.character(ifelse(.data$visit_concept_id %in% c(9201L, 262L, 8717L, 581379L, 32037L), "Inpatient", "Outpatient")),
             cost_val = as.numeric(.data[[cost_col]])
           )
         linked_list <- c(linked_list, list(v_costs))
@@ -226,6 +267,20 @@ addCosts <- function(
     final_df[[col]] <- dplyr::coalesce(final_df[[col]], 0.0)
   }
 
+  # Apply validation-paper exclusion rule for subjects whose inpatient stays all failed grouping
+  if (!is.null(provMeta) &&
+    identical(provMeta$ungrouped_policy, "exclude_from_cost") &&
+    length(provMeta$excluded_inpatient_subjects) > 0L) {
+    exclSubs <- provMeta$excluded_inpatient_subjects
+    exclMask <- final_df[[person_col]] %in% exclSubs
+    for (win_name in names(clean_window)) {
+      inpCol <- paste0("cost_inpatient_", win_name)
+      if (inpCol %in% colnames(final_df)) {
+        final_df[[inpCol]][exclMask] <- NA_real_
+      }
+    }
+  }
+
   # Step 7: Write back to database and preserve cohort metadata
   table_name <- if (!is.null(name)) name else omopgenerics::uniqueTableName(omopgenerics::tmpPrefix())
   cdm <- omopgenerics::insertTable(cdm = cdm, name = table_name, table = final_df, overwrite = TRUE)
@@ -236,6 +291,9 @@ addCosts <- function(
       cohortAttritionRef = attr(x, "cohort_attrition"),
       .softValidation = TRUE
     )
+  }
+  if (!is.null(provMeta)) {
+    attr(cdm[[table_name]], "cost_provenance") <- provMeta
   }
   cdm[[table_name]]
 }

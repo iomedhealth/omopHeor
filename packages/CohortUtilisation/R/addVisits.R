@@ -15,7 +15,7 @@
 #' @param icuSpecialtyConceptIds OMOP provider specialty concept IDs for ICU stays. Default: `c(38004500L)`.
 #' @param emergencySpecialtyConceptIds OMOP provider specialty concept IDs for Emergency Medicine. Default: `c(38004510L)`.
 #' @param specialties Optional named list of integer vectors of OMOP specialty concept IDs for granular specialty breakdown. Default: `NULL`.
-#' @param inpatientVisitConceptIds OMOP visit concept IDs for inpatient stays. Default: `c(9201L, 8717L, 581379L)`.
+#' @param inpatientVisitConceptIds OMOP visit concept IDs for inpatient stays. Default: `c(9201L, 262L, 8717L, 581379L)`.
 #' @param outpatientVisitConceptIds OMOP visit concept IDs for outpatient care. Default: `c(9202L, 581477L)`.
 #' @param emergencyVisitConceptIds OMOP visit concept IDs for emergency care. Default: `c(9203L, 262L, 581478L)`.
 #' @param icuConceptIds OMOP visit concept IDs for ICU stays. Default: `32037L`.
@@ -24,6 +24,7 @@
 #' @param collapseGap Optional alias for `gapDays`. Default: `NULL`.
 #' @param countBy Character scalar specifying count granularity: `"days"` to count distinct visit start dates, or `"records"` to count raw database rows. Default: `"days"`.
 #' @param collapseOverlapping Logical; whether to collapse same-day and overlapping visits. If `FALSE`, forces `countBy = "records"`. Default: `TRUE`.
+#' @param grain Outpatient/primary care encounter grain: `"visit_occurrence"` (default), `"visit_detail"`, or `"auto"`.
 #' @param name Name of the new table in the write schema. If NULL, a temporary table is returned.
 #'
 #' @return The cohort table `x` with added multi-setting visit metric columns.
@@ -39,7 +40,7 @@ addVisits <- function(
   icuSpecialtyConceptIds = c(38004500L),
   emergencySpecialtyConceptIds = c(38004510L),
   specialties = NULL,
-  inpatientVisitConceptIds = c(9201L, 8717L, 581379L),
+  inpatientVisitConceptIds = c(9201L, 262L, 8717L, 581379L),
   outpatientVisitConceptIds = c(9202L, 581477L),
   emergencyVisitConceptIds = c(9203L, 262L, 581478L),
   icuConceptIds = 32037L,
@@ -48,6 +49,7 @@ addVisits <- function(
   collapseGap = NULL,
   countBy = c("days", "records"),
   collapseOverlapping = TRUE,
+  grain = c("visit_occurrence", "visit_detail", "auto"),
   name = NULL
 ) {
   # ==============================================================================
@@ -120,6 +122,7 @@ addVisits <- function(
   }
 
   # Step 2: Outpatient Setting (GP, Specialist, and Specialty Strata)
+  grain <- match.arg(grain)
   if ("outpatient" %in% settings) {
     include_em <- !("emergency" %in% settings)
     res <- addOutpatientVisits(
@@ -132,7 +135,8 @@ addVisits <- function(
       specialties = specialties,
       includeEmergency = include_em,
       countBy = countBy,
-      collapseOverlapping = collapseOverlapping
+      collapseOverlapping = collapseOverlapping,
+      grain = grain
     )
   }
 

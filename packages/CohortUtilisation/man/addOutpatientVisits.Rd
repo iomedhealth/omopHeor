@@ -15,6 +15,7 @@ addOutpatientVisits(
   includeEmergency = TRUE,
   countBy = c("days", "records"),
   collapseOverlapping = TRUE,
+  grain = c("visit_occurrence", "visit_detail", "auto"),
   nameStyle = "{setting}_visits_{window_name}",
   name = NULL
 )
@@ -39,6 +40,8 @@ addOutpatientVisits(
 \item{countBy}{Character scalar specifying count granularity: \code{"days"} to count distinct visit start dates, or \code{"records"} to count raw database rows. Default: \code{"days"}.}
 
 \item{collapseOverlapping}{Logical; whether to collapse same-day and overlapping visits. If \code{FALSE}, forces \code{countBy = "records"}. Default: \code{TRUE}.}
+
+\item{grain}{Encounter table grain: \code{"visit_occurrence"} (default), \code{"visit_detail"} (e.g. CPRD Aurum consultations), or \code{"auto"} (selects \code{"visit_detail"} when VD:VO ratio > 1.5).}
 
 \item{nameStyle}{Column naming pattern. Default: \code{"{setting}_visits_{window_name}"}.}
 

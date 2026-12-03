@@ -19,17 +19,19 @@ resolveTargets <- function(target) {
   target <- tolower(trimws(target))
   
   if (target %in% c("wave1", "foundation")) {
-    c("packages/CohortUtilisation", "packages/CohortCosts")
+    c("packages/CohortReadiness", "packages/CohortUtilisation", "packages/CohortCosts")
   } else if (target %in% c("wave2", "analytics", "cohorteconomics")) {
     c("packages/CohortEconomics")
   } else if (target %in% c("wave3", "metapackage", "root", "omopheor", ".")) {
     c(".")
+  } else if (target == "cohortreadiness") {
+    c("packages/CohortReadiness")
   } else if (target == "cohortutilisation") {
     c("packages/CohortUtilisation")
   } else if (target == "cohortcosts") {
     c("packages/CohortCosts")
   } else if (target == "all") {
-    c("packages/CohortUtilisation", "packages/CohortCosts", "packages/CohortEconomics", ".")
+    c("packages/CohortReadiness", "packages/CohortUtilisation", "packages/CohortCosts", "packages/CohortEconomics", ".")
   } else {
     stop("Unknown submission target: '", target, "'.\n",
          "Supported targets: 'wave1' (foundation), 'wave2' (analytics), 'wave3' (metapackage), 'all', or a package name.")

@@ -2,7 +2,7 @@
 
 [![R-CMD-check](https://github.com/iomedhealth/omopHeor/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/iomedhealth/omopHeor/actions/workflows/R-CMD-check.yaml)
 [![pkgdown](https://github.com/iomedhealth/omopHeor/actions/workflows/pkgdown.yaml/badge.svg)](https://iomedhealth.github.io/omopHeor/)
-[![Version](https://img.shields.io/badge/version-0.6.1-blue.svg)](https://github.com/iomedhealth/omopHeor/releases)
+[![Version](https://img.shields.io/badge/version-0.8.0-blue.svg)](https://github.com/iomedhealth/omopHeor/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 
@@ -12,11 +12,12 @@
 ## Key Features
 
 - **OMOP CDM Native**: Connects directly to OMOP CDM databases via `CDMConnector` and `omopgenerics`.
-- **Modular Monorepo Architecture**: Decouples lightweight HCRU extraction (`CohortUtilisation`), direct costing (`CohortCosts`), and HEOR modeling (`CohortEconomics`) under a unified metapackage (`omopHeor`).
+- **Modular Monorepo Architecture**: Decouples HE feasibility diagnostics (`CohortReadiness`), lightweight HCRU extraction (`CohortUtilisation`), direct & casemix costing (`CohortCosts`), and HEOR modeling (`CohortEconomics`) under a unified metapackage (`omopHeor`).
+- **Automated Hospital Readiness & Casemix Fallback**: Probes encounter grain (`visit_occurrence` vs `visit_detail`), specialty granularity (`OMOP-standard` vs `OMOP-source`), computes missing **MS-DRG** / **HRG4+** groups via [`opendrg`](https://github.com/iomedhealth/opendrg), and falls back to bundled **Spain (`es_sns`)**, **UK (`uk_nhs`)**, and **US (`us_cms`)** reference tariffs when `COST` is absent.
 - **3-Layer Care Utilization Suite**: Episode constructors, in-database column enrichers, and standardized GT / Flextable reporting.
-- **Direct Medical Cost Extraction**: Polymorphic OMOP `COST` table linkage across visits, drugs, and procedures with automated zero-fill handling.
+- **Direct Medical Cost Extraction**: Polymorphic OMOP `COST` table linkage across visits, drugs, and procedures with automated zero-fill or casemix-tariff fallback.
 - **End-to-End Decision Science**: Propensity score adjustment (`Cyclops`), Markov state-transition models, and CEA visualizations (`BCEA`).
-- **Instant Prototyping**: Includes `mockOmopHeor()` providing an in-memory synthetic DuckDB OMOP CDM database.
+- **Instant Prototyping**: Includes `mockOmopHeor()` and `mockHospitalCdm()` providing in-memory synthetic DuckDB OMOP CDM databases.
 
 ## Getting Started
 
@@ -32,9 +33,13 @@
 pak::pkg_install("iomedhealth/omopHeor")
 
 # Or install individual standalone domain packages
+pak::pkg_install("iomedhealth/omopHeor/packages/CohortReadiness")
 pak::pkg_install("iomedhealth/omopHeor/packages/CohortUtilisation")
 pak::pkg_install("iomedhealth/omopHeor/packages/CohortCosts")
 pak::pkg_install("iomedhealth/omopHeor/packages/CohortEconomics")
+
+# Optional: install opendrg for dynamic MS-DRG / NHS HRG4+ casemix grouping
+pak::pkg_install("iomedhealth/opendrg")
 ```
 
 ### Quick Start 1: In-Database Cohort Utilization & Cost Enrichment
@@ -105,6 +110,26 @@ study <- init(
 plot_ceac(study)
 plot_plane(study)
 table_summary(study)
+```
+
+### Quick Start 3: Adaptive Hospital HEOR (Readiness + Dynamic DRG/HRG + Tariff Fallback)
+
+Run HEOR on any hospital OMOP CDM even when `cdm$cost` and pre-computed DRGs are missing:
+
+```R
+library(omopHeor)
+
+# UK CPRD-HES or Spanish CIE-10-ES hospital CDM without a COST table
+cdm_hosp <- mockHospitalCdm("uk_hes")
+
+# 1. Diagnose HE readiness (grain, specialty granularity, grouper & cost route)
+readiness <- assessHeReadiness(cdm_hosp)
+tableHeReadiness(readiness)
+
+# 2. Check readiness -> compute HRG4+/MS-DRG via opendrg -> apply reference tariffs -> run CEA
+cea <- runHospitalHeor(cdm_hosp, timeHorizon = 10, nSamples = 500)
+cea$cost_provenance$tier_summary
+table_summary(cea)
 ```
 
 ### Outputs

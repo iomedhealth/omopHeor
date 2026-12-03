@@ -1,4 +1,34 @@
-# Top-level re-exports from CohortUtilisation, CohortCosts, and CohortEconomics
+# Top-level re-exports from CohortReadiness, CohortUtilisation, CohortCosts, and CohortEconomics
+
+# --- CohortReadiness ---
+#' @importFrom CohortReadiness assessHeReadiness assess_he_readiness isHeReady is_he_ready routingPlan routing_plan
+#' @export
+CohortReadiness::assessHeReadiness
+#' @export
+CohortReadiness::assess_he_readiness
+#' @export
+CohortReadiness::isHeReady
+#' @export
+CohortReadiness::is_he_ready
+#' @export
+CohortReadiness::routingPlan
+#' @export
+CohortReadiness::routing_plan
+
+#' @importFrom CohortReadiness summariseHeReadiness summarise_he_readiness tableHeReadiness table_he_readiness plotHeReadiness plot_he_readiness
+#' @export
+CohortReadiness::summariseHeReadiness
+#' @export
+CohortReadiness::summarise_he_readiness
+#' @export
+CohortReadiness::tableHeReadiness
+#' @export
+CohortReadiness::table_he_readiness
+#' @export
+CohortReadiness::plotHeReadiness
+#' @export
+CohortReadiness::plot_he_readiness
+
 
 # --- CohortUtilisation ---
 #' @importFrom CohortUtilisation addInpatients addHospitalizations addInpatient addIcuStays
@@ -61,9 +91,37 @@ CohortCosts::tableCosts
 #' @export
 CohortCosts::plotCosts
 
+#' @importFrom CohortCosts resolveCasemix resolve_casemix prepareHospitalCosts prepare_hospital_costs costProvenance cost_provenance
+#' @export
+CohortCosts::resolveCasemix
+#' @export
+CohortCosts::resolve_casemix
+#' @export
+CohortCosts::prepareHospitalCosts
+#' @export
+CohortCosts::prepare_hospital_costs
+#' @export
+CohortCosts::costProvenance
+#' @export
+CohortCosts::cost_provenance
+
+#' @importFrom CohortCosts getReferenceTariffs get_reference_tariffs inflateCosts inflate_costs normalizeCasemixCode normalize_casemix_code
+#' @export
+CohortCosts::getReferenceTariffs
+#' @export
+CohortCosts::get_reference_tariffs
+#' @export
+CohortCosts::inflateCosts
+#' @export
+CohortCosts::inflate_costs
+#' @export
+CohortCosts::normalizeCasemixCode
+#' @export
+CohortCosts::normalize_casemix_code
+
 
 # --- CohortEconomics ---
-#' @importFrom CohortEconomics init summarise_baseline extract_hcru extractHcru
+#' @importFrom CohortEconomics init summarise_baseline extract_hcru extractHcru runHospitalHeor run_hospital_heor
 #' @export
 CohortEconomics::init
 #' @export
@@ -72,6 +130,10 @@ CohortEconomics::summarise_baseline
 CohortEconomics::extract_hcru
 #' @export
 CohortEconomics::extractHcru
+#' @export
+CohortEconomics::runHospitalHeor
+#' @export
+CohortEconomics::run_hospital_heor
 
 #' @importFrom CohortEconomics fit_ps adjust_ps assess_balance
 #' @export

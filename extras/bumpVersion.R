@@ -95,15 +95,16 @@ bumpVersion <- function(type = "patch", rootDir = NULL, document = TRUE) {
   cat(sprintf("New Version:     %s (%s)\n\n", newVer, type))
 
   # 1. Update root DESCRIPTION
-  internalAll <- c("CohortUtilisation", "CohortCosts", "CohortEconomics")
+  internalAll <- c("CohortReadiness", "CohortUtilisation", "CohortCosts", "CohortEconomics")
   updateDescriptionFile(rootDescPath, newVer, internalPkgs = internalAll)
   cat(sprintf(" [OK] Root DESCRIPTION -> Version %s & internal deps\n", newVer))
 
   # 2. Update subpackages
   subpkgs <- list(
+    CohortReadiness = character(0),
     CohortUtilisation = character(0),
     CohortCosts = character(0),
-    CohortEconomics = c("CohortUtilisation", "CohortCosts")
+    CohortEconomics = c("CohortReadiness", "CohortUtilisation", "CohortCosts")
   )
 
   for (pkg in names(subpkgs)) {

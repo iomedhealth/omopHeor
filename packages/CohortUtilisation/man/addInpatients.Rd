@@ -12,7 +12,7 @@ addInpatients(
   indexDate = "cohort_start_date",
   censorDate = NULL,
   window = list(c(-365, -1), c(0, 365)),
-  visitConceptIds = c(9201L, 8717L, 581379L),
+  visitConceptIds = c(9201L, 262L, 8717L, 581379L),
   icuConceptIds = 32037L,
   icuSpecialtyConceptIds = c(38004500L),
   stratifySpecialty = FALSE,
@@ -31,7 +31,7 @@ addHospitalizations(
   indexDate = "cohort_start_date",
   censorDate = NULL,
   window = list(c(-365, -1), c(0, 365)),
-  visitConceptIds = c(9201L, 8717L, 581379L),
+  visitConceptIds = c(9201L, 262L, 8717L, 581379L),
   icuConceptIds = 32037L,
   icuSpecialtyConceptIds = c(38004500L),
   stratifySpecialty = FALSE,
@@ -50,7 +50,7 @@ addInpatient(
   indexDate = "cohort_start_date",
   censorDate = NULL,
   window = list(c(-365, -1), c(0, 365)),
-  visitConceptIds = c(9201L, 8717L, 581379L),
+  visitConceptIds = c(9201L, 262L, 8717L, 581379L),
   icuConceptIds = 32037L,
   icuSpecialtyConceptIds = c(38004500L),
   stratifySpecialty = FALSE,
@@ -88,7 +88,7 @@ addIcuStays(
 
 \item{window}{A named or unnamed list of 2-element numeric vectors. Default: \code{list(c(-365, -1), c(0, 365))}.}
 
-\item{visitConceptIds}{OMOP visit concept IDs for general inpatient stays. Default: \code{c(9201L, 8717L, 581379L)}.}
+\item{visitConceptIds}{OMOP visit concept IDs for general inpatient stays. Default: \code{c(9201L, 262L, 8717L, 581379L)}.}
 
 \item{icuConceptIds}{OMOP visit concept IDs for ICU stays. Default: \code{32037L}.}
 

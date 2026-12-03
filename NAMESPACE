@@ -13,34 +13,74 @@ export(addPrescriptions)
 export(addProcedures)
 export(addVisits)
 export(adjust_ps)
+export(assessHeReadiness)
 export(assess_balance)
+export(assess_he_readiness)
 export(compile_trajectories)
 export(computeHospitalizationCohorts)
 export(computeInfusionCohorts)
 export(computeVisitCohorts)
 export(compute_hospitalization_cohorts)
 export(compute_visit_cohorts)
+export(costProvenance)
+export(cost_provenance)
 export(extractHcru)
 export(extract_hcru)
 export(fit_ps)
+export(getReferenceTariffs)
+export(get_reference_tariffs)
+export(inflateCosts)
+export(inflate_costs)
 export(init)
+export(isHeReady)
+export(is_he_ready)
 export(mockHERMES)
+export(mockHospitalCdm)
 export(mockOmopHeor)
+export(mock_hospital_cdm)
+export(normalizeCasemixCode)
+export(normalize_casemix_code)
 export(plotCosts)
+export(plotHeReadiness)
 export(plotUtilization)
 export(plot_ceac)
+export(plot_he_readiness)
 export(plot_plane)
+export(prepareHospitalCosts)
+export(prepare_hospital_costs)
+export(resolveCasemix)
+export(resolve_casemix)
+export(routingPlan)
+export(routing_plan)
+export(runHospitalHeor)
 export(run_cea)
+export(run_hospital_heor)
 export(simulate_economics)
 export(summariseCosts)
+export(summariseHeReadiness)
 export(summariseUtilization)
 export(summarise_baseline)
+export(summarise_he_readiness)
 export(tableCosts)
+export(tableHeReadiness)
 export(tableUtilization)
+export(table_he_readiness)
 export(table_summary)
 importFrom(CohortCosts,
   addCosts,
+  costProvenance,
+  cost_provenance,
+  getReferenceTariffs,
+  get_reference_tariffs,
+  inflateCosts,
+  inflate_costs,
+  normalizeCasemixCode,
+  normalize_casemix_code,
   plotCosts,
+  prepareHospitalCosts,
+  prepare_hospital_costs,
+  resolveCasemix,
+  resolve_casemix,
   summariseCosts,
   tableCosts
 )
@@ -54,10 +94,26 @@ importFrom(CohortEconomics,
   init,
   plot_ceac,
   plot_plane,
+  runHospitalHeor,
   run_cea,
+  run_hospital_heor,
   simulate_economics,
   summarise_baseline,
   table_summary
+)
+importFrom(CohortReadiness,
+  assessHeReadiness,
+  assess_he_readiness,
+  isHeReady,
+  is_he_ready,
+  plotHeReadiness,
+  plot_he_readiness,
+  routingPlan,
+  routing_plan,
+  summariseHeReadiness,
+  summarise_he_readiness,
+  tableHeReadiness,
+  table_he_readiness
 )
 importFrom(CohortUtilisation,
   addEmergency,

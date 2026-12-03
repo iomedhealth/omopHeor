@@ -7,7 +7,7 @@ bibentry(
     person(given = "Rafael", family = "Pinedo-Villanueva", email = "rafael.pinedo@ndorms.ox.ac.uk", role = "aut")
   ),
   year         = "2026",
-  note         = "Developed by IOMED Medical Solutions SL. R package version 0.7.4.",
+  note         = "Developed by IOMED Medical Solutions SL. R package version 0.8.0.",
   url          = "https://github.com/iomedhealth/omopHeor",
-  textVersion  = "Maeztu, G., Fabiano, G., & Pinedo-Villanueva, R. (2026). omopHeor: Health Economics and Outcomes Research Pipeline on OMOP CDM. Developed by IOMED. R package version 0.7.4. https://github.com/iomedhealth/omopHeor"
+  textVersion  = "Maeztu, G., Fabiano, G., & Pinedo-Villanueva, R. (2026). omopHeor: Health Economics and Outcomes Research Pipeline on OMOP CDM. Developed by IOMED. R package version 0.8.0. https://github.com/iomedhealth/omopHeor"
 )

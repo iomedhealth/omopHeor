@@ -1,0 +1,49 @@
+Package: CohortReadiness
+Title: Health Economic Data Readiness and Feasibility Diagnostics on OMOP CDM
+Version: 0.8.0
+Authors@R: c(
+    person(given = "Gabriel",
+           family = "Maeztu",
+           role = c("aut", "cre"),
+           email = "gabriel.maeztu@iomed.health"),
+    person(given = "Gianluca",
+           family = "Fabiano",
+           role = "aut",
+           email = "gianluca.fabiano@ndorms.ox.ac.uk"),
+    person(given = "Rafael",
+           family = "Pinedo-Villanueva",
+           role = "aut",
+           email = "rafael.pinedo@ndorms.ox.ac.uk")
+  )
+Description: Evaluates whether an Observational Medical Outcomes Partnership
+    (OMOP) Common Data Model (CDM) database can support health economic and
+    outcomes research (HEOR) analyses. Probes encounter grain ('visit_occurrence'
+    versus 'visit_detail'), provider specialty linkage and source-versus-standard
+    granularity, hospital casemix coding readiness, and direct medical cost or
+    Diagnosis Related Group (DRG) / Healthcare Resource Group (HRG) availability.
+License: MIT + file LICENSE
+Copyright: IOMED, S.L.
+URL: https://www.iomed.health/, https://github.com/iomedhealth/omopHeor
+BugReports: https://github.com/iomedhealth/omopHeor/issues
+Depends: 
+    R (>= 4.1.0)
+Roxygen: list(markdown = TRUE)
+Imports:
+    CDMConnector (>= 1.4.0),
+    omopgenerics (>= 0.3.0),
+    dbplyr (>= 2.4.0),
+    dplyr (>= 1.1.0),
+    ggplot2,
+    tibble,
+    rlang,
+    cli
+Suggests: 
+    DBI,
+    gt,
+    visOmopResults,
+    duckdb,
+    testthat (>= 3.0.0),
+    withr
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.0
+Encoding: UTF-8

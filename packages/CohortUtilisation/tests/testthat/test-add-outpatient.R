@@ -196,3 +196,51 @@ test_that("addOutpatientVisits deduplicates same-day visits with countBy = 'days
   )
 })
 
+test_that("addOutpatientVisits supports visit_detail grain auto-detection for CPRD-style primary care", {
+  con <- DBI::dbConnect(duckdb::duckdb(), ":memory:")
+  withr::defer(DBI::dbDisconnect(con, shutdown = TRUE))
+
+  DBI::dbWriteTable(con, "person", tibble::tibble(
+    person_id = 1L, gender_concept_id = 8532L, year_of_birth = 1955L,
+    race_concept_id = 0L, ethnicity_concept_id = 0L
+  ))
+  DBI::dbWriteTable(con, "observation_period", tibble::tibble(
+    observation_period_id = 1L, person_id = 1L,
+    observation_period_start_date = as.Date("2010-01-01"),
+    observation_period_end_date = as.Date("2025-12-31"),
+    period_type_concept_id = 0L
+  ))
+  DBI::dbWriteTable(con, "provider", tibble::tibble(
+    provider_id = c(1L, 2L),
+    specialty_concept_id = c(38004446L, 38004465L),
+    specialty_source_value = c("GP_Partner", "110_Ortho")
+  ))
+  DBI::dbWriteTable(con, "visit_occurrence", tibble::tibble(
+    visit_occurrence_id = 1L, person_id = 1L, visit_concept_id = 581477L,
+    visit_start_date = as.Date("2024-03-01"), visit_end_date = as.Date("2024-03-10"),
+    visit_type_concept_id = 44818517L, provider_id = NA_integer_
+  ))
+  DBI::dbWriteTable(con, "visit_detail", tibble::tibble(
+    visit_detail_id = 1:3, visit_occurrence_id = c(1L, 1L, 1L), person_id = c(1L, 1L, 1L),
+    visit_detail_concept_id = c(581477L, 581477L, 581477L),
+    visit_detail_start_date = as.Date(c("2024-03-01", "2024-03-01", "2024-03-05")),
+    visit_detail_end_date = as.Date(c("2024-03-01", "2024-03-01", "2024-03-05")),
+    visit_detail_type_concept_id = rep(44818517L, 3),
+    provider_id = c(1L, 1L, 1L)
+  ))
+
+  cdm <- CDMConnector::cdmFromCon(con, cdmSchema = "main", writeSchema = "main")
+  target <- tibble::tibble(
+    cohort_definition_id = 1L, subject_id = 1L,
+    cohort_start_date = as.Date("2024-01-01"), cohort_end_date = as.Date("2024-12-31")
+  )
+  cdm <- omopgenerics::insertTable(cdm, name = "target_cohort", table = target)
+  cdm$target_cohort <- omopgenerics::newCohortTable(cdm$target_cohort)
+
+  resVd <- cdm$target_cohort |>
+    addOutpatientVisits(window = list(followup = c(0, 365)), grain = "auto") |>
+    dplyr::collect()
+
+  expect_equal(resVd$gp_visits_followup, 2L)
+})
+

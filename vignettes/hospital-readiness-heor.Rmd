@@ -1,0 +1,102 @@
+---
+title: "Adaptive Hospital HEOR: Readiness, Casemix Grouping & Reference Tariffs"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Adaptive Hospital HEOR: Readiness, Casemix Grouping & Reference Tariffs}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  eval = TRUE,
+  warning = FALSE,
+  message = FALSE
+)
+```
+
+# Adaptive Hospital HEOR on Federated OMOP CDMs
+
+Real-world hospital databases mapped to the **OMOP Common Data Model (CDM)** across Europe and the United Kingdom rarely populate the financial `COST` table or pre-computed Diagnosis Related Groups (DRGs).
+
+By combining **`CohortReadiness`**, **`opendrg`**, **`CohortCosts`**, and **`CohortEconomics`** under **`omopHeor`**, you can point the pipeline at any hospital `cdm_reference` and automatically:
+
+1. **Check Health Economic Readiness (`assessHeReadiness()`)**: Probe encounter grain (`visit_occurrence` vs `visit_detail`), provider specialty completeness and granularity (`OMOP-standard` vs `OMOP-source`), diagnosis/procedure vocabularies (`ICD10CM`/`ICD10PCS` vs `ICD10`/`OPCS4`), and native cost/DRG coverage.
+2. **Resolve Casemix Groups (`resolveCasemix()`)**: Reuse native `APR-GRD` / `MS-DRG` / `HRG` codes when available, or compute **CMS MS-DRGs** (US & Spain CIE-10-ES) and **NHS England HRG4+** spells dynamically via `opendrg`.
+3. **Impute Multi-Country Reference Tariffs (`prepareHospitalCosts()`)**: Price inpatient stays, deduplicated primary care consultations, first/follow-up specialist attendances, and emergency visits using bundled schedules (`es_sns` EUR, `uk_nhs` GBP, `us_cms` USD).
+4. **Execute 6-Stage Cost-Effectiveness Analysis (`runHospitalHeor()`)**: Run propensity score matching, Markov trajectory compilation, Probabilistic Sensitivity Analysis (PSA), and Bayesian CEA (`BCEA`).
+
+---
+
+## 1. Assessing Hospital HE Readiness
+
+```{r readiness_demo}
+library(omopHeor)
+library(dplyr)
+
+# Synthetic Spanish hospital with APR-GRD casemix codes but 0 EUR in total_paid
+cdm_apr <- mockHospitalCdm("es_aprgrd")
+
+readiness <- assessHeReadiness(cdm_apr)
+readiness
+
+# Render readiness summary as a tibble
+tableHeReadiness(readiness, type = "tibble")
+```
+
+When a database lacks core clinical encounter tables, the readiness gate blocks execution before invalid economic estimates can be produced:
+
+```{r blocked_demo}
+cdm_bad <- mockHospitalCdm("unready")
+bad_check <- assessHeReadiness(cdm_bad)
+isHeReady(bad_check)
+```
+
+---
+
+## 2. Bundled Multi-Country Reference Tariffs (`es_sns`, `uk_nhs`, `us_cms`)
+
+`CohortCosts` ships compact, inflation-indexed casemix and care-setting schedules for Spain (`es_sns`, EUR), the UK (`uk_nhs`, GBP), and the US (`us_cms`, USD):
+
+```{r tariffs_demo}
+# Inspect Spanish SNS / CCAA APR-GRD & MS-DRG tariffs (constant 2026 EUR)
+getReferenceTariffs("es_sns", table = "casemix") |> head(5)
+
+# Inspect UK NHS National Cost Collection & PSSRU setting unit costs (2026 GBP)
+getReferenceTariffs("uk_nhs", table = "settings")
+```
+
+---
+
+## 3. End-to-End Hospital HEOR Execution
+
+`runHospitalHeor()` chains the readiness check, casemix & tariff materialization, propensity score matching, Markov trajectory simulation, and CEA into one call:
+
+```{r e2e_apr}
+cea_apr <- runHospitalHeor(
+  cdm = cdm_apr,
+  nSamples = 50,
+  timeHorizon = 5,
+  caliper = 0.5
+)
+
+# Inspect how hospital costs were resolved and priced
+cea_apr$cost_provenance$tier_summary
+
+# Summarise Incremental Cost-Effectiveness results
+table_summary(cea_apr)
+```
+
+When `opendrg` is installed (`pak::pkg_install("iomedhealth/opendrg")`), hospitals with **no `COST` table and no DRGs** (such as Spanish CIE-10-ES hospitals or UK CPRD-HES linked datasets) are grouped dynamically in memory via `omop_msdrg()` or `omop_hrg()`:
+
+```{r e2e_opendrg}
+if (length(find.package("opendrg", quiet = TRUE)) > 0L) {
+  # UK CPRD-HES archetype: ICD-10 + OPCS-4, visit_detail primary care grain, no cost table
+  cdm_uk <- mockHospitalCdm("uk_hes")
+  cea_uk <- runHospitalHeor(cdm_uk, nSamples = 50, timeHorizon = 5, caliper = 0.5)
+  print(cea_uk$readiness$routing_plan[c("jurisdiction", "encounter_grain", "grouper_system", "cost_strategy")])
+  print(cea_uk$cost_provenance$tier_summary)
+}
+```

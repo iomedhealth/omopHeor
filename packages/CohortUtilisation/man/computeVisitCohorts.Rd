@@ -15,7 +15,7 @@ computeVisitCohorts(
   emergencyVisitConceptIds = c(9203L, 262L, 581478L),
   emergencySpecialtyConceptIds = c(38004510L),
   outpatientVisitConceptIds = c(9202L, 581477L),
-  inpatientVisitConceptIds = c(9201L, 8717L, 581379L),
+  inpatientVisitConceptIds = c(9201L, 262L, 8717L, 581379L),
   icuConceptIds = 32037L,
   icuSpecialtyConceptIds = c(38004500L),
   gapDays = 1L,
@@ -37,7 +37,7 @@ compute_visit_cohorts(
   emergencyVisitConceptIds = c(9203L, 262L, 581478L),
   emergencySpecialtyConceptIds = c(38004510L),
   outpatientVisitConceptIds = c(9202L, 581477L),
-  inpatientVisitConceptIds = c(9201L, 8717L, 581379L),
+  inpatientVisitConceptIds = c(9201L, 262L, 8717L, 581379L),
   icuConceptIds = 32037L,
   icuSpecialtyConceptIds = c(38004500L),
   gapDays = 1L,
@@ -72,7 +72,7 @@ Default: \code{NULL}.}
 
 \item{outpatientVisitConceptIds}{OMOP visit concept IDs for outpatient care. Default: \code{c(9202L, 581477L)}.}
 
-\item{inpatientVisitConceptIds}{OMOP visit concept IDs for general inpatient stays. Default: \code{c(9201L, 8717L, 581379L)}.}
+\item{inpatientVisitConceptIds}{OMOP visit concept IDs for general inpatient stays. Default: \code{c(9201L, 262L, 8717L, 581379L)}.}
 
 \item{icuConceptIds}{OMOP visit concept IDs for ICU stays. Default: \code{32037L}.}
 

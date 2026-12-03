@@ -18,7 +18,11 @@ extract_hcru(
   persistence = FALSE,
   count_by = c("days", "records"),
   gap_days = 1L,
-  gapDays = NULL
+  gapDays = NULL,
+  fallback_costs = FALSE,
+  jurisdiction = c("auto", "es_sns", "uk_nhs", "us_cms"),
+  price_year = 2026L,
+  ungrouped_policy = c("impute_specialty_los", "exclude_from_cost", "zero")
 )
 
 extractHcru(
@@ -35,7 +39,11 @@ extractHcru(
   countBy = c("days", "records"),
   gapDays = 1L,
   count_by = NULL,
-  gap_days = NULL
+  gap_days = NULL,
+  fallbackCosts = FALSE,
+  jurisdiction = c("auto", "es_sns", "uk_nhs", "us_cms"),
+  priceYear = 2026L,
+  ungroupedPolicy = c("impute_specialty_los", "exclude_from_cost", "zero")
 )
 }
 \arguments{
@@ -65,6 +73,18 @@ extractHcru(
 
 \item{gapDays}{Integer scalar >= 0. Maximum gap in days between contiguous stays to collapse into a single episode (default \code{1L}).}
 
+\item{fallback_costs}{Logical; if \code{TRUE} and \code{cdm$cost} is absent or contains no
+positive financials, resolves DRG/HRG casemix and applies bundled reference
+tariffs via \code{CohortCosts::prepareHospitalCosts()}. Default: \code{FALSE}.}
+
+\item{jurisdiction}{Jurisdiction for fallback tariffs (\code{"auto"}, \code{"es_sns"},
+\code{"uk_nhs"}, \code{"us_cms"}). Default: \code{"auto"}.}
+
+\item{price_year}{Integer target price year for fallback tariffs. Default: \code{2026L}.}
+
+\item{ungrouped_policy}{Handling of ungrouped inpatient stays when \code{fallback_costs = TRUE}:
+\code{"impute_specialty_los"}, \code{"exclude_from_cost"}, or \code{"zero"}.}
+
 \item{baselineWindow}{Relative days from cohort start date defining baseline (default \code{c(-365, -1)}).}
 
 \item{followupWindow}{Relative days from cohort start date defining follow-up (default \code{c(0, 365)}).}
@@ -78,6 +98,12 @@ extractHcru(
 \item{calculateReadmissions}{Logical, whether to compute 30-day and 90-day readmissions (default \code{FALSE}).}
 
 \item{countBy}{Character scalar, either \code{"days"} or \code{"records"} (default \code{"days"}).}
+
+\item{fallbackCosts}{Logical; if \code{TRUE}, dynamically computes DRG/HRG casemix and reference costs when \code{cdm$cost} is absent. Default: \code{FALSE}.}
+
+\item{priceYear}{Integer target price year for fallback tariffs. Default: \code{2026L}.}
+
+\item{ungroupedPolicy}{Handling of ungrouped inpatient stays when \code{fallbackCosts = TRUE}.}
 }
 \value{
 An \code{omopheor_hcru} (\code{hermes_hcru}) object enriched with \code{study$costs} and \code{study$hcru}.

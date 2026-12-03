@@ -10,6 +10,7 @@
 #' @param includeEmergency Logical; whether to include emergency visits. Default: `TRUE`.
 #' @param countBy Character scalar specifying count granularity: `"days"` to count distinct visit start dates, or `"records"` to count raw database rows. Default: `"days"`.
 #' @param collapseOverlapping Logical; whether to collapse same-day and overlapping visits. If `FALSE`, forces `countBy = "records"`. Default: `TRUE`.
+#' @param grain Encounter table grain: `"visit_occurrence"` (default), `"visit_detail"` (e.g. CPRD Aurum consultations), or `"auto"` (selects `"visit_detail"` when VD:VO ratio > 1.5).
 #' @param nameStyle Column naming pattern. Default: `"{setting}_visits_{window_name}"`.
 #' @param name Name of the new table in the write schema. If NULL, a temporary table is returned.
 #'
@@ -26,6 +27,7 @@ addOutpatientVisits <- function(
   includeEmergency = TRUE,
   countBy = c("days", "records"),
   collapseOverlapping = TRUE,
+  grain = c("visit_occurrence", "visit_detail", "auto"),
   nameStyle = "{setting}_visits_{window_name}",
   name = NULL
 ) {
@@ -41,6 +43,7 @@ addOutpatientVisits <- function(
   name <- validateName(name)
   specialties <- validateSpecialties(specialties)
   countBy <- validateCountBy(countBy = countBy, collapseOverlapping = collapseOverlapping)
+  grain <- match.arg(grain)
 
   gpSpecialtyConceptIds <- as.integer(gpSpecialtyConceptIds)
 
@@ -53,18 +56,43 @@ addOutpatientVisits <- function(
   }
 
   provider_df <- if ("provider" %in% names(cdm)) {
-    cdm$provider |>
-      dplyr::select("provider_id", "specialty_concept_id") |>
+    pTmp <- cdm$provider |>
+      dplyr::select("provider_id", dplyr::any_of(c("specialty_concept_id", "specialty_source_value"))) |>
       dplyr::collect()
+    if (!"specialty_concept_id" %in% colnames(pTmp)) pTmp$specialty_concept_id <- NA_integer_
+    if (!"specialty_source_value" %in% colnames(pTmp)) pTmp$specialty_source_value <- NA_character_
+    pTmp
   } else {
-    tibble::tibble(provider_id = integer(), specialty_concept_id = integer())
+    tibble::tibble(provider_id = integer(), specialty_concept_id = integer(), specialty_source_value = character())
   }
 
   visit_concepts <- if (includeEmergency) c(9202L, 9203L, 581477L) else c(9202L, 581477L)
+  subIds <- unique(cohort_df[[person_col]])
 
-  visit_df <- if ("visit_occurrence" %in% names(cdm)) {
+  useVd <- FALSE
+  if (grain == "visit_detail" && "visit_detail" %in% names(cdm)) {
+    useVd <- TRUE
+  } else if (grain == "auto" && "visit_detail" %in% names(cdm) && "visit_occurrence" %in% names(cdm)) {
+    nVo <- cdm$visit_occurrence |> dplyr::filter(.data$person_id %in% !!subIds) |> dplyr::tally() |> dplyr::pull()
+    nVd <- cdm$visit_detail |> dplyr::filter(.data$person_id %in% !!subIds) |> dplyr::tally() |> dplyr::pull()
+    useVd <- as.numeric(nVo) > 0 && (as.numeric(nVd) / as.numeric(nVo)) > 1.5
+  }
+
+  visit_df <- if (useVd) {
+    cdm$visit_detail |>
+      dplyr::filter(.data$person_id %in% !!subIds &
+        .data$visit_detail_concept_id %in% !!visit_concepts) |>
+      dplyr::select(
+        visit_occurrence_id = "visit_detail_id",
+        person_id = "person_id",
+        visit_concept_id = "visit_detail_concept_id",
+        visit_start_date = "visit_detail_start_date",
+        dplyr::any_of("provider_id")
+      ) |>
+      dplyr::collect()
+  } else if ("visit_occurrence" %in% names(cdm)) {
     cdm$visit_occurrence |>
-      dplyr::filter(.data$person_id %in% !!unique(cohort_df[[person_col]]) &
+      dplyr::filter(.data$person_id %in% !!subIds &
         .data$visit_concept_id %in% !!visit_concepts) |>
       dplyr::select(
         "visit_occurrence_id",
@@ -81,9 +109,25 @@ addOutpatientVisits <- function(
       provider_id = integer()
     )
   }
+  if (!"provider_id" %in% colnames(visit_df)) visit_df$provider_id <- NA_integer_
 
   visit_df <- visit_df |>
-    dplyr::left_join(provider_df, by = "provider_id") |>
+    dplyr::left_join(provider_df, by = "provider_id")
+
+  # On visit_detail grain with countBy == 'days', deduplicate per (person_id, day, specialty)
+  if (useVd && countBy == "days" && nrow(visit_df) > 0L) {
+    visit_df <- visit_df |>
+      dplyr::mutate(
+        spec_dedup_key = ifelse(
+          !is.na(.data$specialty_source_value) & nzchar(trimws(as.character(.data$specialty_source_value))),
+          trimws(as.character(.data$specialty_source_value)),
+          as.character(dplyr::coalesce(.data$specialty_concept_id, 0L))
+        )
+      ) |>
+      dplyr::distinct(.data$person_id, .data$visit_start_date, .data$spec_dedup_key, .keep_all = TRUE)
+  }
+
+  visit_df <- visit_df |>
     dplyr::mutate(
       is_ed = .data$visit_concept_id == 9203L,
       is_gp = .data$visit_concept_id %in% c(9202L, 581477L) &

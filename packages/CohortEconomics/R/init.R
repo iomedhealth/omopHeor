@@ -13,6 +13,7 @@
 #' @param target_cohort A string specifying the name of the target cohort table in the CDM.
 #' @param comparator_cohort A string specifying the name of the comparator cohort table in the CDM.
 #' @param outcome_cohort A string specifying the name of the outcome cohort table in the CDM.
+#' @param readiness Optional `omopheor_readiness` object from `CohortReadiness::assessHeReadiness()`.
 #'
 #' @return An `omopheor_study` (`hermes_study`) S3 object containing the CDM reference and cohort metadata,
 #' ready to be piped into `summarise_baseline()`.
@@ -21,7 +22,7 @@
 #' `vignette("intro-to-heor")` for a mapping between OMOP cohorts and HEOR concepts.
 #'
 #' @export
-init <- function(cdm, target_cohort, comparator_cohort, outcome_cohort) {
+init <- function(cdm, target_cohort, comparator_cohort, outcome_cohort, readiness = NULL) {
   # ponytail: simple checks, no complex validation yet
   for (cohort_name in c(target_cohort, comparator_cohort, outcome_cohort)) {
     if (!(cohort_name %in% names(cdm))) {
@@ -43,7 +44,9 @@ init <- function(cdm, target_cohort, comparator_cohort, outcome_cohort) {
     target_cohort = target_cohort,
     comparator_cohort = comparator_cohort,
     outcome_cohort = outcome_cohort,
-    cohort_counts = cohort_counts
+    cohort_counts = cohort_counts,
+    readiness = readiness,
+    cost_provenance = CohortCosts::costProvenance(cdm)
   )
 
   new_hermes_study(study)
