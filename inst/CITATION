@@ -1,9 +1,13 @@
 bibentry(
   bibtype      = "Manual",
   title        = "omopHeor: Health Economics and Outcomes Research Pipeline on OMOP CDM",
-  author       = person(given = "Gabriel", family = "Maeztu", email = "gabriel@iomed.health", role = c("aut", "cre")),
+  author       = c(
+    person(given = "Gabriel", family = "Maeztu", email = "gabriel.maeztu@iomed.health", role = c("aut", "cre")),
+    person(given = "Gianluca", family = "Fabiano", email = "gianluca.fabiano@ndorms.ox.ac.uk", role = "aut"),
+    person(given = "Rafael", family = "Pinedo-Villanueva", email = "rafael.pinedo@ndorms.ox.ac.uk", role = "aut")
+  ),
   year         = "2026",
-  note         = "Developed by IOMED Medical Solutions SL. R package version 0.6.0.",
+  note         = "Developed by IOMED Medical Solutions SL. R package version 0.7.4.",
   url          = "https://github.com/iomedhealth/omopHeor",
-  textVersion  = "Maeztu, G. (2026). omopHeor: Health Economics and Outcomes Research Pipeline on OMOP CDM. Developed by IOMED. R package version 0.6.0. https://github.com/iomedhealth/omopHeor"
+  textVersion  = "Maeztu, G., Fabiano, G., & Pinedo-Villanueva, R. (2026). omopHeor: Health Economics and Outcomes Research Pipeline on OMOP CDM. Developed by IOMED. R package version 0.7.4. https://github.com/iomedhealth/omopHeor"
 )

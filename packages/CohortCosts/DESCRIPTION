@@ -5,7 +5,15 @@ Authors@R: c(
     person(given = "Gabriel",
            family = "Maeztu",
            role = c("aut", "cre"),
-           email = "gabriel@iomed.health")
+           email = "gabriel.maeztu@iomed.health"),
+    person(given = "Gianluca",
+           family = "Fabiano",
+           role = "aut",
+           email = "gianluca.fabiano@ndorms.ox.ac.uk"),
+    person(given = "Rafael",
+           family = "Pinedo-Villanueva",
+           role = "aut",
+           email = "rafael.pinedo@ndorms.ox.ac.uk")
   )
 Description: Links polymorphic Observational Medical Outcomes Partnership (OMOP)
     COST records to clinical events and tracks medical expenditures, unit cost

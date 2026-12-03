@@ -21,11 +21,13 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Gabriel Maeztu \email{gabriel@iomed.health}
+\strong{Maintainer}: Gabriel Maeztu \email{gabriel.maeztu@iomed.health}
 
 Authors:
 \itemize{
-  \item Gabriel Maeztu \email{gabriel@iomed.health}
+  \item Gabriel Maeztu \email{gabriel.maeztu@iomed.health}
+  \item Gianluca Fabiano \email{gianluca.fabiano@ndorms.ox.ac.uk}
+  \item Rafael Pinedo-Villanueva \email{rafael.pinedo@ndorms.ox.ac.uk}
 }
 
 }
