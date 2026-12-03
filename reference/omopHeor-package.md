@@ -22,8 +22,12 @@ Useful links:
 
 ## Author
 
-**Maintainer**: Gabriel Maeztu <gabriel@iomed.health>
+**Maintainer**: Gabriel Maeztu <gabriel.maeztu@iomed.health>
 
 Authors:
 
-- Gabriel Maeztu <gabriel@iomed.health>
+- Gabriel Maeztu <gabriel.maeztu@iomed.health>
+
+- Gianluca Fabiano <gianluca.fabiano@ndorms.ox.ac.uk>
+
+- Rafael Pinedo-Villanueva <rafael.pinedo@ndorms.ox.ac.uk>

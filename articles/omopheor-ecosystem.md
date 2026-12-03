@@ -316,15 +316,15 @@ table_summary(study)
 #> Analysis for willingness to pay parameter k = 25000
 #> 
 #>                Expected net benefit
-#> intervention 1               -66970
-#> intervention 2               -66970
+#> intervention 1               -67037
+#> intervention 2               -67037
 #> 
 #>                                               EIB CEAC   ICER
 #> intervention 1 vs intervention 2 0.00000000039169 0.08 125685
 #> 
 #> Optimal intervention (max expected net benefit) for k = 25000: intervention 1
 #>                         
-#> EVPI -0.0000000000023283
+#> EVPI -0.0000000000046565
 ```
 
 ------------------------------------------------------------------------

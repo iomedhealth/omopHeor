@@ -157,6 +157,19 @@ explore the documentation articles:
   Deep dive into OMOP `COST` polymorphic linkage, schema checks, and
   zero-fill fallback rules.
 
+## Authors
+
+- **Gabriel Maeztu** — IOMED Medical Solutions S.L., Barcelona, Spain
+  (`gabriel.maeztu@iomed.health`)
+- **Gianluca Fabiano** — [Health Economics and Outcomes Research
+  (HEOR)](https://github.com/HEOR-NDORMS), Nuffield Department of
+  Orthopaedics, Rheumatology and Musculoskeletal Sciences (NDORMS),
+  University of Oxford, Oxford, UK (`gianluca.fabiano@ndorms.ox.ac.uk`)
+- **Rafael Pinedo-Villanueva** — [Health Economics and Outcomes Research
+  (HEOR)](https://github.com/HEOR-NDORMS), Nuffield Department of
+  Orthopaedics, Rheumatology and Musculoskeletal Sciences (NDORMS),
+  University of Oxford, Oxford, UK (`rafael.pinedo@ndorms.ox.ac.uk`)
+
 ## Contributing
 
 We welcome contributions! Please review
