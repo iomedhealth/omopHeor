@@ -3,11 +3,15 @@
 below to see their documentation.
 
   CohortCosts
-addCosts(), plotCosts(), summariseCosts(), tableCosts()
+addCosts(), cost_provenance(), costProvenance(), get_reference_tariffs(), getReferenceTariffs(), inflate_costs(), inflateCosts(), normalize_casemix_code(), normalizeCasemixCode(), plotCosts(), prepare_hospital_costs(), prepareHospitalCosts(), resolve_casemix(), resolveCasemix(), summariseCosts(), tableCosts()
 
 
   CohortEconomics
-adjust_ps(), assess_balance(), compile_trajectories(), extract_hcru(), extractHcru(), fit_ps(), init(), plot_ceac(), plot_plane(), run_cea(), simulate_economics(), summarise_baseline(), table_summary()
+adjust_ps(), assess_balance(), compile_trajectories(), extract_hcru(), extractHcru(), fit_ps(), init(), plot_ceac(), plot_plane(), run_cea(), run_hospital_heor(), runHospitalHeor(), simulate_economics(), summarise_baseline(), table_summary()
+
+
+  CohortReadiness
+assess_he_readiness(), assessHeReadiness(), is_he_ready(), isHeReady(), plot_he_readiness(), plotHeReadiness(), routing_plan(), routingPlan(), summarise_he_readiness(), summariseHeReadiness(), table_he_readiness(), tableHeReadiness()
 
 
   CohortUtilisation
@@ -18,11 +22,15 @@ addEmergency(), addEmergencyCare(), addEmergencyVisits(), addHospitalizations(),
 below to see their documentation.
 
   CohortCosts
-addCosts(), plotCosts(), summariseCosts(), tableCosts()
+addCosts(), cost_provenance(), costProvenance(), get_reference_tariffs(), getReferenceTariffs(), inflate_costs(), inflateCosts(), normalize_casemix_code(), normalizeCasemixCode(), plotCosts(), prepare_hospital_costs(), prepareHospitalCosts(), resolve_casemix(), resolveCasemix(), summariseCosts(), tableCosts()
 
 
   CohortEconomics
-adjust_ps(), assess_balance(), compile_trajectories(), extract_hcru(), extractHcru(), fit_ps(), init(), plot_ceac(), plot_plane(), run_cea(), simulate_economics(), summarise_baseline(), table_summary()
+adjust_ps(), assess_balance(), compile_trajectories(), extract_hcru(), extractHcru(), fit_ps(), init(), plot_ceac(), plot_plane(), run_cea(), run_hospital_heor(), runHospitalHeor(), simulate_economics(), summarise_baseline(), table_summary()
+
+
+  CohortReadiness
+assess_he_readiness(), assessHeReadiness(), is_he_ready(), isHeReady(), plot_he_readiness(), plotHeReadiness(), routing_plan(), routingPlan(), summarise_he_readiness(), summariseHeReadiness(), table_he_readiness(), tableHeReadiness()
 
 
   CohortUtilisation
@@ -37,7 +45,7 @@ addEmergency(), addEmergencyCare(), addEmergencyVisits(), addHospitalizations(),
 
     <a class="navbar-brand me-2" href="../index.html">omopHeor</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -55,6 +63,7 @@ addEmergency(), addEmergencyCare(), addEmergencyVisits(), addHospitalizations(),
     <li><a class="dropdown-item" href="../articles/cohort-utilization.html">Cohort Utilization &amp; Cost Enrichment</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Deep Dives</h6></li>
+    <li><a class="dropdown-item" href="../articles/hospital-readiness-heor.html">Adaptive Hospital HEOR: Readiness, Casemix Grouping &amp; Reference Tariffs</a></li>
     <li><a class="dropdown-item" href="../articles/hcru_logic.html">HCRU Extraction Logic</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -77,11 +86,15 @@ addEmergency(), addEmergencyCare(), addEmergencyVisits(), addHospitalizations(),
     <p>These objects are imported from other packages. Follow the links
 below to see their documentation.</p>
 <dl><dt>CohortCosts</dt>
-<dd><p><code><a href="https://rdrr.io/pkg/CohortCosts/man/addCosts.html" class="external-link">addCosts()</a></code>, <code><a href="https://rdrr.io/pkg/CohortCosts/man/plotCosts.html" class="external-link">plotCosts()</a></code>, <code><a href="https://rdrr.io/pkg/CohortCosts/man/summariseCosts.html" class="external-link">summariseCosts()</a></code>, <code><a href="https://rdrr.io/pkg/CohortCosts/man/tableCosts.html" class="external-link">tableCosts()</a></code></p></dd>
+<dd><p><code><a href="https://rdrr.io/pkg/CohortCosts/man/addCosts.html" class="external-link">addCosts()</a></code>, <code><a href="https://rdrr.io/pkg/CohortCosts/man/costProvenance.html" class="external-link">cost_provenance()</a></code>, <code><a href="https://rdrr.io/pkg/CohortCosts/man/costProvenance.html" class="external-link">costProvenance()</a></code>, <code><a href="https://rdrr.io/pkg/CohortCosts/man/getReferenceTariffs.html" class="external-link">get_reference_tariffs()</a></code>, <code><a href="https://rdrr.io/pkg/CohortCosts/man/getReferenceTariffs.html" class="external-link">getReferenceTariffs()</a></code>, <code><a href="https://rdrr.io/pkg/CohortCosts/man/inflateCosts.html" class="external-link">inflate_costs()</a></code>, <code><a href="https://rdrr.io/pkg/CohortCosts/man/inflateCosts.html" class="external-link">inflateCosts()</a></code>, <code><a href="https://rdrr.io/pkg/CohortCosts/man/normalizeCasemixCode.html" class="external-link">normalize_casemix_code()</a></code>, <code><a href="https://rdrr.io/pkg/CohortCosts/man/normalizeCasemixCode.html" class="external-link">normalizeCasemixCode()</a></code>, <code><a href="https://rdrr.io/pkg/CohortCosts/man/plotCosts.html" class="external-link">plotCosts()</a></code>, <code><a href="https://rdrr.io/pkg/CohortCosts/man/prepareHospitalCosts.html" class="external-link">prepare_hospital_costs()</a></code>, <code><a href="https://rdrr.io/pkg/CohortCosts/man/prepareHospitalCosts.html" class="external-link">prepareHospitalCosts()</a></code>, <code><a href="https://rdrr.io/pkg/CohortCosts/man/resolveCasemix.html" class="external-link">resolve_casemix()</a></code>, <code><a href="https://rdrr.io/pkg/CohortCosts/man/resolveCasemix.html" class="external-link">resolveCasemix()</a></code>, <code><a href="https://rdrr.io/pkg/CohortCosts/man/summariseCosts.html" class="external-link">summariseCosts()</a></code>, <code><a href="https://rdrr.io/pkg/CohortCosts/man/tableCosts.html" class="external-link">tableCosts()</a></code></p></dd>
 
 
   <dt>CohortEconomics</dt>
-<dd><p><code><a href="https://rdrr.io/pkg/CohortEconomics/man/adjust_ps.html" class="external-link">adjust_ps()</a></code>, <code><a href="https://rdrr.io/pkg/CohortEconomics/man/assess_balance.html" class="external-link">assess_balance()</a></code>, <code><a href="https://rdrr.io/pkg/CohortEconomics/man/compile_trajectories.html" class="external-link">compile_trajectories()</a></code>, <code><a href="https://rdrr.io/pkg/CohortEconomics/man/extract_hcru.html" class="external-link">extract_hcru()</a></code>, <code><a href="https://rdrr.io/pkg/CohortEconomics/man/extract_hcru.html" class="external-link">extractHcru()</a></code>, <code><a href="https://rdrr.io/pkg/CohortEconomics/man/fit_ps.html" class="external-link">fit_ps()</a></code>, <code><a href="https://rdrr.io/pkg/CohortEconomics/man/init.html" class="external-link">init()</a></code>, <code><a href="https://rdrr.io/pkg/CohortEconomics/man/plot_ceac.html" class="external-link">plot_ceac()</a></code>, <code><a href="https://rdrr.io/pkg/CohortEconomics/man/plot_plane.html" class="external-link">plot_plane()</a></code>, <code><a href="https://rdrr.io/pkg/CohortEconomics/man/run_cea.html" class="external-link">run_cea()</a></code>, <code><a href="https://rdrr.io/pkg/CohortEconomics/man/simulate_economics.html" class="external-link">simulate_economics()</a></code>, <code><a href="https://rdrr.io/pkg/CohortEconomics/man/summarise_baseline.html" class="external-link">summarise_baseline()</a></code>, <code><a href="https://rdrr.io/pkg/CohortEconomics/man/table_summary.html" class="external-link">table_summary()</a></code></p></dd>
+<dd><p><code><a href="https://rdrr.io/pkg/CohortEconomics/man/adjust_ps.html" class="external-link">adjust_ps()</a></code>, <code><a href="https://rdrr.io/pkg/CohortEconomics/man/assess_balance.html" class="external-link">assess_balance()</a></code>, <code><a href="https://rdrr.io/pkg/CohortEconomics/man/compile_trajectories.html" class="external-link">compile_trajectories()</a></code>, <code><a href="https://rdrr.io/pkg/CohortEconomics/man/extract_hcru.html" class="external-link">extract_hcru()</a></code>, <code><a href="https://rdrr.io/pkg/CohortEconomics/man/extract_hcru.html" class="external-link">extractHcru()</a></code>, <code><a href="https://rdrr.io/pkg/CohortEconomics/man/fit_ps.html" class="external-link">fit_ps()</a></code>, <code><a href="https://rdrr.io/pkg/CohortEconomics/man/init.html" class="external-link">init()</a></code>, <code><a href="https://rdrr.io/pkg/CohortEconomics/man/plot_ceac.html" class="external-link">plot_ceac()</a></code>, <code><a href="https://rdrr.io/pkg/CohortEconomics/man/plot_plane.html" class="external-link">plot_plane()</a></code>, <code><a href="https://rdrr.io/pkg/CohortEconomics/man/run_cea.html" class="external-link">run_cea()</a></code>, <code><a href="https://rdrr.io/pkg/CohortEconomics/man/runHospitalHeor.html" class="external-link">run_hospital_heor()</a></code>, <code><a href="https://rdrr.io/pkg/CohortEconomics/man/runHospitalHeor.html" class="external-link">runHospitalHeor()</a></code>, <code><a href="https://rdrr.io/pkg/CohortEconomics/man/simulate_economics.html" class="external-link">simulate_economics()</a></code>, <code><a href="https://rdrr.io/pkg/CohortEconomics/man/summarise_baseline.html" class="external-link">summarise_baseline()</a></code>, <code><a href="https://rdrr.io/pkg/CohortEconomics/man/table_summary.html" class="external-link">table_summary()</a></code></p></dd>
+
+
+  <dt>CohortReadiness</dt>
+<dd><p><code><a href="https://rdrr.io/pkg/CohortReadiness/man/assessHeReadiness.html" class="external-link">assess_he_readiness()</a></code>, <code><a href="https://rdrr.io/pkg/CohortReadiness/man/assessHeReadiness.html" class="external-link">assessHeReadiness()</a></code>, <code><a href="https://rdrr.io/pkg/CohortReadiness/man/isHeReady.html" class="external-link">is_he_ready()</a></code>, <code><a href="https://rdrr.io/pkg/CohortReadiness/man/isHeReady.html" class="external-link">isHeReady()</a></code>, <code><a href="https://rdrr.io/pkg/CohortReadiness/man/plotHeReadiness.html" class="external-link">plot_he_readiness()</a></code>, <code><a href="https://rdrr.io/pkg/CohortReadiness/man/plotHeReadiness.html" class="external-link">plotHeReadiness()</a></code>, <code><a href="https://rdrr.io/pkg/CohortReadiness/man/routingPlan.html" class="external-link">routing_plan()</a></code>, <code><a href="https://rdrr.io/pkg/CohortReadiness/man/routingPlan.html" class="external-link">routingPlan()</a></code>, <code><a href="https://rdrr.io/pkg/CohortReadiness/man/summariseHeReadiness.html" class="external-link">summarise_he_readiness()</a></code>, <code><a href="https://rdrr.io/pkg/CohortReadiness/man/summariseHeReadiness.html" class="external-link">summariseHeReadiness()</a></code>, <code><a href="https://rdrr.io/pkg/CohortReadiness/man/tableHeReadiness.html" class="external-link">table_he_readiness()</a></code>, <code><a href="https://rdrr.io/pkg/CohortReadiness/man/tableHeReadiness.html" class="external-link">tableHeReadiness()</a></code></p></dd>
 
 
   <dt>CohortUtilisation</dt>

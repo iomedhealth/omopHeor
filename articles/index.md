@@ -11,5 +11,7 @@
 
 ### Deep Dives
 
+- [Adaptive Hospital HEOR: Readiness, Casemix Grouping & Reference
+  Tariffs](https://iomedhealth.github.io/omopHeor/articles/hospital-readiness-heor.md):
 - [HCRU Extraction
   Logic](https://iomedhealth.github.io/omopHeor/articles/hcru_logic.md):

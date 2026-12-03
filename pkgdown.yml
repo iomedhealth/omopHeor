@@ -4,9 +4,10 @@ pkgdown_sha: ~
 articles:
   cohort-utilization: cohort-utilization.html
   hcru_logic: hcru_logic.html
+  hospital-readiness-heor: hospital-readiness-heor.html
   intro-to-heor: intro-to-heor.html
   omopheor-ecosystem: omopheor-ecosystem.html
-last_built: 2026-12-03T17:28Z
+last_built: 2026-12-03T22:16Z
 urls:
   reference: https://iomedhealth.github.io/omopHeor/reference
   article: https://iomedhealth.github.io/omopHeor/articles

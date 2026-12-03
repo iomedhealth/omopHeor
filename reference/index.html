@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">omopHeor</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -25,6 +25,7 @@
     <li><a class="dropdown-item" href="../articles/cohort-utilization.html">Cohort Utilization &amp; Cost Enrichment</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Deep Dives</h6></li>
+    <li><a class="dropdown-item" href="../articles/hospital-readiness-heor.html">Adaptive Hospital HEOR: Readiness, Casemix Grouping &amp; Reference Tariffs</a></li>
     <li><a class="dropdown-item" href="../articles/hcru_logic.html">HCRU Extraction Logic</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -42,6 +43,57 @@
     </div>
 
     <div class="section level2">
+      <h2 id="gate-health-economic-readiness">Gate 0: Health Economic Readiness<a class="anchor" aria-label="anchor" href="#gate-health-economic-readiness"></a></h2>
+
+      <div class="section-desc"><p>Feasibility probes, encounter grain detection, and automated HEOR routing.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="https://rdrr.io/pkg/CohortReadiness/man/assessHeReadiness.html" class="external-link">assessHeReadiness()</a></code> <code><a href="https://rdrr.io/pkg/CohortReadiness/man/assessHeReadiness.html" class="external-link">assess_he_readiness()</a></code>
+
+        </dt>
+        <dd>Assess Health Economic Data Readiness of an OMOP CDM (from CohortReadiness)</dd>
+
+        <dt>
+
+          <code><a href="https://rdrr.io/pkg/CohortReadiness/man/isHeReady.html" class="external-link">isHeReady()</a></code> <code><a href="https://rdrr.io/pkg/CohortReadiness/man/isHeReady.html" class="external-link">is_he_ready()</a></code>
+
+        </dt>
+        <dd>Check Whether an OMOP CDM Passes the HEOR Readiness Gate (from CohortReadiness)</dd>
+
+        <dt>
+
+          <code><a href="https://rdrr.io/pkg/CohortReadiness/man/routingPlan.html" class="external-link">routingPlan()</a></code> <code><a href="https://rdrr.io/pkg/CohortReadiness/man/routingPlan.html" class="external-link">routing_plan()</a></code>
+
+        </dt>
+        <dd>Extract Automated HEOR Routing Plan from a Readiness Assessment (from CohortReadiness)</dd>
+
+        <dt>
+
+          <code><a href="https://rdrr.io/pkg/CohortReadiness/man/summariseHeReadiness.html" class="external-link">summariseHeReadiness()</a></code> <code><a href="https://rdrr.io/pkg/CohortReadiness/man/summariseHeReadiness.html" class="external-link">summarise_he_readiness()</a></code>
+
+        </dt>
+        <dd>Convert an HE Readiness Object to a Standardised <code>summarised_result</code> (from CohortReadiness)</dd>
+
+        <dt>
+
+          <code><a href="https://rdrr.io/pkg/CohortReadiness/man/tableHeReadiness.html" class="external-link">tableHeReadiness()</a></code> <code><a href="https://rdrr.io/pkg/CohortReadiness/man/tableHeReadiness.html" class="external-link">table_he_readiness()</a></code>
+
+        </dt>
+        <dd>Format HE Readiness Checks as a Publication or Dashboard Table (from CohortReadiness)</dd>
+
+        <dt>
+
+          <code><a href="https://rdrr.io/pkg/CohortReadiness/man/plotHeReadiness.html" class="external-link">plotHeReadiness()</a></code> <code><a href="https://rdrr.io/pkg/CohortReadiness/man/plotHeReadiness.html" class="external-link">plot_he_readiness()</a></code>
+
+        </dt>
+        <dd>Plot Health Economic Readiness Traffic-Light Profile (from CohortReadiness)</dd>
+      </dl></div><div class="section level2">
       <h2 id="stage-cohort-generation">Stage 1: Cohort Generation<a class="anchor" aria-label="anchor" href="#stage-cohort-generation"></a></h2>
 
       <div class="section-desc"><p>Functions for defining, initializing, and building care episodes.</p></div>
@@ -60,6 +112,13 @@
 
         <dt>
 
+          <code><a href="https://rdrr.io/pkg/CohortEconomics/man/runHospitalHeor.html" class="external-link">runHospitalHeor()</a></code> <code><a href="https://rdrr.io/pkg/CohortEconomics/man/runHospitalHeor.html" class="external-link">run_hospital_heor()</a></code>
+
+        </dt>
+        <dd>Run End-to-End Hospital HEOR Pipeline with Automated Readiness, DRG Grouping, and Tariff Fallback (from CohortEconomics)</dd>
+
+        <dt>
+
           <code><a href="https://rdrr.io/pkg/CohortUtilisation/man/compute_hospitalization_cohorts.html" class="external-link">compute_hospitalization_cohorts()</a></code> <code><a href="https://rdrr.io/pkg/CohortUtilisation/man/compute_hospitalization_cohorts.html" class="external-link">computeHospitalizationCohorts()</a></code>
 
         </dt>
@@ -71,6 +130,64 @@
 
         </dt>
         <dd>Create Infusion Administration Episode Cohorts (from CohortUtilisation)</dd>
+
+        <dt>
+
+          <code><a href="https://rdrr.io/pkg/CohortUtilisation/man/computeVisitCohorts.html" class="external-link">computeVisitCohorts()</a></code> <code><a href="https://rdrr.io/pkg/CohortUtilisation/man/computeVisitCohorts.html" class="external-link">compute_visit_cohorts()</a></code>
+
+        </dt>
+        <dd>Generate Multi-Setting and Specialty Visit Cohorts (from CohortUtilisation)</dd>
+      </dl></div><div class="section level2">
+      <h2 id="stage-casemix-grouping-reference-tariffs">Stage 2: Casemix Grouping &amp; Reference Tariffs<a class="anchor" aria-label="anchor" href="#stage-casemix-grouping-reference-tariffs"></a></h2>
+
+      <div class="section-desc"><p>Dynamic DRG/HRG resolution via opendrg and multi-country reference tariff schedules.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="https://rdrr.io/pkg/CohortCosts/man/resolveCasemix.html" class="external-link">resolveCasemix()</a></code> <code><a href="https://rdrr.io/pkg/CohortCosts/man/resolveCasemix.html" class="external-link">resolve_casemix()</a></code>
+
+        </dt>
+        <dd>Resolve Inpatient Casemix Groups (Native DRG/HRG or Dynamic <code>opendrg</code>) (from CohortCosts)</dd>
+
+        <dt>
+
+          <code><a href="https://rdrr.io/pkg/CohortCosts/man/prepareHospitalCosts.html" class="external-link">prepareHospitalCosts()</a></code> <code><a href="https://rdrr.io/pkg/CohortCosts/man/prepareHospitalCosts.html" class="external-link">prepare_hospital_costs()</a></code>
+
+        </dt>
+        <dd>Materialize Missing DRGs/HRGs and Reference Tariffs into an OMOP CDM (from CohortCosts)</dd>
+
+        <dt>
+
+          <code><a href="https://rdrr.io/pkg/CohortCosts/man/costProvenance.html" class="external-link">costProvenance()</a></code> <code><a href="https://rdrr.io/pkg/CohortCosts/man/costProvenance.html" class="external-link">cost_provenance()</a></code>
+
+        </dt>
+        <dd>Inspect Cost Materialization Provenance on a CDM or Study Object (from CohortCosts)</dd>
+
+        <dt>
+
+          <code><a href="https://rdrr.io/pkg/CohortCosts/man/getReferenceTariffs.html" class="external-link">getReferenceTariffs()</a></code> <code><a href="https://rdrr.io/pkg/CohortCosts/man/getReferenceTariffs.html" class="external-link">get_reference_tariffs()</a></code>
+
+        </dt>
+        <dd>Retrieve Bundled Multi-Country Reference Healthcare Tariffs (from CohortCosts)</dd>
+
+        <dt>
+
+          <code><a href="https://rdrr.io/pkg/CohortCosts/man/inflateCosts.html" class="external-link">inflateCosts()</a></code> <code><a href="https://rdrr.io/pkg/CohortCosts/man/inflateCosts.html" class="external-link">inflate_costs()</a></code>
+
+        </dt>
+        <dd>Inflate or Deflate Healthcare Costs Across Price Years (from CohortCosts)</dd>
+
+        <dt>
+
+          <code><a href="https://rdrr.io/pkg/CohortCosts/man/normalizeCasemixCode.html" class="external-link">normalizeCasemixCode()</a></code> <code><a href="https://rdrr.io/pkg/CohortCosts/man/normalizeCasemixCode.html" class="external-link">normalize_casemix_code()</a></code>
+
+        </dt>
+        <dd>Normalize Diagnosis Related Group (DRG / APR-GRD) and HRG Codes (from CohortCosts)</dd>
       </dl></div><div class="section level2">
       <h2 id="stage-cohort-utilization-cost-enrichers">Stage 2: Cohort Utilization &amp; Cost Enrichers<a class="anchor" aria-label="anchor" href="#stage-cohort-utilization-cost-enrichers"></a></h2>
 
@@ -285,9 +402,9 @@
         </dt>
         <dd>Summary Table (from CohortEconomics)</dd>
       </dl></div><div class="section level2">
-      <h2 id="mock-data-testing-utilities">Mock Data &amp; Testing Utilities<a class="anchor" aria-label="anchor" href="#mock-data-testing-utilities"></a></h2>
+      <h2 id="mock-data-re-exports">Mock Data &amp; Re-Exports<a class="anchor" aria-label="anchor" href="#mock-data-re-exports"></a></h2>
 
-      <div class="section-desc"><p>Helpers for creating synthetic in-memory OMOP CDM test references.</p></div>
+      <div class="section-desc"><p>Helpers for creating synthetic in-memory OMOP CDM test references and umbrella re-exports.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -300,6 +417,20 @@
 
         </dt>
         <dd>Create a Mock OMOP CDM Reference for Testing and Demonstrations</dd>
+
+        <dt>
+
+          <code><a href="mockHospitalCdm.html">mockHospitalCdm()</a></code> <code><a href="mockHospitalCdm.html">mock_hospital_cdm()</a></code>
+
+        </dt>
+        <dd>Create a Synthetic Hospital OMOP CDM Across International Casemix Archetypes</dd>
+
+        <dt>
+
+          <code><a href="reexports.html">reexports</a></code> <code><a href="reexports.html">assessHeReadiness</a></code> <code><a href="reexports.html">assess_he_readiness</a></code> <code><a href="reexports.html">isHeReady</a></code> <code><a href="reexports.html">is_he_ready</a></code> <code><a href="reexports.html">routingPlan</a></code> <code><a href="reexports.html">routing_plan</a></code> <code><a href="reexports.html">summariseHeReadiness</a></code> <code><a href="reexports.html">summarise_he_readiness</a></code> <code><a href="reexports.html">tableHeReadiness</a></code> <code><a href="reexports.html">table_he_readiness</a></code> <code><a href="reexports.html">plotHeReadiness</a></code> <code><a href="reexports.html">plot_he_readiness</a></code> <code><a href="reexports.html">addInpatients</a></code> <code><a href="reexports.html">addHospitalizations</a></code> <code><a href="reexports.html">addInpatient</a></code> <code><a href="reexports.html">addIcuStays</a></code> <code><a href="reexports.html">addEmergencyCare</a></code> <code><a href="reexports.html">addEmergency</a></code> <code><a href="reexports.html">addEmergencyVisits</a></code> <code><a href="reexports.html">addOutpatientVisits</a></code> <code><a href="reexports.html">addVisits</a></code> <code><a href="reexports.html">addPrescriptions</a></code> <code><a href="reexports.html">addProcedures</a></code> <code><a href="reexports.html">computeHospitalizationCohorts</a></code> <code><a href="reexports.html">compute_hospitalization_cohorts</a></code> <code><a href="reexports.html">computeInfusionCohorts</a></code> <code><a href="reexports.html">computeVisitCohorts</a></code> <code><a href="reexports.html">compute_visit_cohorts</a></code> <code><a href="reexports.html">summariseUtilization</a></code> <code><a href="reexports.html">tableUtilization</a></code> <code><a href="reexports.html">plotUtilization</a></code> <code><a href="reexports.html">addCosts</a></code> <code><a href="reexports.html">summariseCosts</a></code> <code><a href="reexports.html">tableCosts</a></code> <code><a href="reexports.html">plotCosts</a></code> <code><a href="reexports.html">resolveCasemix</a></code> <code><a href="reexports.html">resolve_casemix</a></code> <code><a href="reexports.html">prepareHospitalCosts</a></code> <code><a href="reexports.html">prepare_hospital_costs</a></code> <code><a href="reexports.html">costProvenance</a></code> <code><a href="reexports.html">cost_provenance</a></code> <code><a href="reexports.html">getReferenceTariffs</a></code> <code><a href="reexports.html">get_reference_tariffs</a></code> <code><a href="reexports.html">inflateCosts</a></code> <code><a href="reexports.html">inflate_costs</a></code> <code><a href="reexports.html">normalizeCasemixCode</a></code> <code><a href="reexports.html">normalize_casemix_code</a></code> <code><a href="reexports.html">init</a></code> <code><a href="reexports.html">summarise_baseline</a></code> <code><a href="reexports.html">extract_hcru</a></code> <code><a href="reexports.html">extractHcru</a></code> <code><a href="reexports.html">runHospitalHeor</a></code> <code><a href="reexports.html">run_hospital_heor</a></code> <code><a href="reexports.html">fit_ps</a></code> <code><a href="reexports.html">adjust_ps</a></code> <code><a href="reexports.html">assess_balance</a></code> <code><a href="reexports.html">compile_trajectories</a></code> <code><a href="reexports.html">simulate_economics</a></code> <code><a href="reexports.html">run_cea</a></code> <code><a href="reexports.html">plot_ceac</a></code> <code><a href="reexports.html">plot_plane</a></code> <code><a href="reexports.html">table_summary</a></code>
+
+        </dt>
+        <dd>Objects exported from other packages</dd>
       </dl></div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>

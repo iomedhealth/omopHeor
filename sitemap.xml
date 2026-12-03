@@ -5,6 +5,7 @@
 <url><loc>https://iomedhealth.github.io/omopHeor/LICENSE-text.html</loc></url>
 <url><loc>https://iomedhealth.github.io/omopHeor/articles/cohort-utilization.html</loc></url>
 <url><loc>https://iomedhealth.github.io/omopHeor/articles/hcru_logic.html</loc></url>
+<url><loc>https://iomedhealth.github.io/omopHeor/articles/hospital-readiness-heor.html</loc></url>
 <url><loc>https://iomedhealth.github.io/omopHeor/articles/index.html</loc></url>
 <url><loc>https://iomedhealth.github.io/omopHeor/articles/intro-to-heor.html</loc></url>
 <url><loc>https://iomedhealth.github.io/omopHeor/articles/omopheor-ecosystem.html</loc></url>
@@ -12,6 +13,7 @@
 <url><loc>https://iomedhealth.github.io/omopHeor/index.html</loc></url>
 <url><loc>https://iomedhealth.github.io/omopHeor/news/index.html</loc></url>
 <url><loc>https://iomedhealth.github.io/omopHeor/reference/index.html</loc></url>
+<url><loc>https://iomedhealth.github.io/omopHeor/reference/mockHospitalCdm.html</loc></url>
 <url><loc>https://iomedhealth.github.io/omopHeor/reference/mockOmopHeor.html</loc></url>
 <url><loc>https://iomedhealth.github.io/omopHeor/reference/omopHeor-package.html</loc></url>
 <url><loc>https://iomedhealth.github.io/omopHeor/reference/reexports.html</loc></url>

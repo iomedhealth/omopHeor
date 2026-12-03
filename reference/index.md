@@ -1,5 +1,42 @@
 # Package index
 
+## Gate 0: Health Economic Readiness
+
+Feasibility probes, encounter grain detection, and automated HEOR
+routing.
+
+- [`assessHeReadiness()`](https://rdrr.io/pkg/CohortReadiness/man/assessHeReadiness.html)
+  [`assess_he_readiness()`](https://rdrr.io/pkg/CohortReadiness/man/assessHeReadiness.html)
+  : Assess Health Economic Data Readiness of an OMOP CDM (from
+  CohortReadiness)
+
+- [`isHeReady()`](https://rdrr.io/pkg/CohortReadiness/man/isHeReady.html)
+  [`is_he_ready()`](https://rdrr.io/pkg/CohortReadiness/man/isHeReady.html)
+  : Check Whether an OMOP CDM Passes the HEOR Readiness Gate (from
+  CohortReadiness)
+
+- [`routingPlan()`](https://rdrr.io/pkg/CohortReadiness/man/routingPlan.html)
+  [`routing_plan()`](https://rdrr.io/pkg/CohortReadiness/man/routingPlan.html)
+  : Extract Automated HEOR Routing Plan from a Readiness Assessment
+  (from CohortReadiness)
+
+- [`summariseHeReadiness()`](https://rdrr.io/pkg/CohortReadiness/man/summariseHeReadiness.html)
+  [`summarise_he_readiness()`](https://rdrr.io/pkg/CohortReadiness/man/summariseHeReadiness.html)
+  :
+
+  Convert an HE Readiness Object to a Standardised `summarised_result`
+  (from CohortReadiness)
+
+- [`tableHeReadiness()`](https://rdrr.io/pkg/CohortReadiness/man/tableHeReadiness.html)
+  [`table_he_readiness()`](https://rdrr.io/pkg/CohortReadiness/man/tableHeReadiness.html)
+  : Format HE Readiness Checks as a Publication or Dashboard Table (from
+  CohortReadiness)
+
+- [`plotHeReadiness()`](https://rdrr.io/pkg/CohortReadiness/man/plotHeReadiness.html)
+  [`plot_he_readiness()`](https://rdrr.io/pkg/CohortReadiness/man/plotHeReadiness.html)
+  : Plot Health Economic Readiness Traffic-Light Profile (from
+  CohortReadiness)
+
 ## Stage 1: Cohort Generation
 
 Functions for defining, initializing, and building care episodes.
@@ -7,6 +44,10 @@ Functions for defining, initializing, and building care episodes.
 - [`init()`](https://rdrr.io/pkg/CohortEconomics/man/init.html) :
   Initialize an omopHeor study (Stage 1: Cohort Generation) (from
   CohortEconomics)
+- [`runHospitalHeor()`](https://rdrr.io/pkg/CohortEconomics/man/runHospitalHeor.html)
+  [`run_hospital_heor()`](https://rdrr.io/pkg/CohortEconomics/man/runHospitalHeor.html)
+  : Run End-to-End Hospital HEOR Pipeline with Automated Readiness, DRG
+  Grouping, and Tariff Fallback (from CohortEconomics)
 - [`compute_hospitalization_cohorts()`](https://rdrr.io/pkg/CohortUtilisation/man/compute_hospitalization_cohorts.html)
   [`computeHospitalizationCohorts()`](https://rdrr.io/pkg/CohortUtilisation/man/compute_hospitalization_cohorts.html)
   : Generate Hospitalization and Readmission Cohorts (Stage 1 & 2) (from
@@ -14,6 +55,47 @@ Functions for defining, initializing, and building care episodes.
 - [`computeInfusionCohorts()`](https://rdrr.io/pkg/CohortUtilisation/man/computeInfusionCohorts.html)
   : Create Infusion Administration Episode Cohorts (from
   CohortUtilisation)
+- [`computeVisitCohorts()`](https://rdrr.io/pkg/CohortUtilisation/man/computeVisitCohorts.html)
+  [`compute_visit_cohorts()`](https://rdrr.io/pkg/CohortUtilisation/man/computeVisitCohorts.html)
+  : Generate Multi-Setting and Specialty Visit Cohorts (from
+  CohortUtilisation)
+
+## Stage 2: Casemix Grouping & Reference Tariffs
+
+Dynamic DRG/HRG resolution via opendrg and multi-country reference
+tariff schedules.
+
+- [`resolveCasemix()`](https://rdrr.io/pkg/CohortCosts/man/resolveCasemix.html)
+  [`resolve_casemix()`](https://rdrr.io/pkg/CohortCosts/man/resolveCasemix.html)
+  :
+
+  Resolve Inpatient Casemix Groups (Native DRG/HRG or Dynamic `opendrg`)
+  (from CohortCosts)
+
+- [`prepareHospitalCosts()`](https://rdrr.io/pkg/CohortCosts/man/prepareHospitalCosts.html)
+  [`prepare_hospital_costs()`](https://rdrr.io/pkg/CohortCosts/man/prepareHospitalCosts.html)
+  : Materialize Missing DRGs/HRGs and Reference Tariffs into an OMOP CDM
+  (from CohortCosts)
+
+- [`costProvenance()`](https://rdrr.io/pkg/CohortCosts/man/costProvenance.html)
+  [`cost_provenance()`](https://rdrr.io/pkg/CohortCosts/man/costProvenance.html)
+  : Inspect Cost Materialization Provenance on a CDM or Study Object
+  (from CohortCosts)
+
+- [`getReferenceTariffs()`](https://rdrr.io/pkg/CohortCosts/man/getReferenceTariffs.html)
+  [`get_reference_tariffs()`](https://rdrr.io/pkg/CohortCosts/man/getReferenceTariffs.html)
+  : Retrieve Bundled Multi-Country Reference Healthcare Tariffs (from
+  CohortCosts)
+
+- [`inflateCosts()`](https://rdrr.io/pkg/CohortCosts/man/inflateCosts.html)
+  [`inflate_costs()`](https://rdrr.io/pkg/CohortCosts/man/inflateCosts.html)
+  : Inflate or Deflate Healthcare Costs Across Price Years (from
+  CohortCosts)
+
+- [`normalizeCasemixCode()`](https://rdrr.io/pkg/CohortCosts/man/normalizeCasemixCode.html)
+  [`normalize_casemix_code()`](https://rdrr.io/pkg/CohortCosts/man/normalizeCasemixCode.html)
+  : Normalize Diagnosis Related Group (DRG / APR-GRD) and HRG Codes
+  (from CohortCosts)
 
 ## Stage 2: Cohort Utilization & Cost Enrichers
 
@@ -112,10 +194,79 @@ Economic simulation and decision analysis.
 - [`table_summary()`](https://rdrr.io/pkg/CohortEconomics/man/table_summary.html)
   : Summary Table (from CohortEconomics)
 
-## Mock Data & Testing Utilities
+## Mock Data & Re-Exports
 
-Helpers for creating synthetic in-memory OMOP CDM test references.
+Helpers for creating synthetic in-memory OMOP CDM test references and
+umbrella re-exports.
 
 - [`mockOmopHeor()`](https://iomedhealth.github.io/omopHeor/reference/mockOmopHeor.md)
   [`mockHERMES()`](https://iomedhealth.github.io/omopHeor/reference/mockOmopHeor.md)
   : Create a Mock OMOP CDM Reference for Testing and Demonstrations
+- [`mockHospitalCdm()`](https://iomedhealth.github.io/omopHeor/reference/mockHospitalCdm.md)
+  [`mock_hospital_cdm()`](https://iomedhealth.github.io/omopHeor/reference/mockHospitalCdm.md)
+  : Create a Synthetic Hospital OMOP CDM Across International Casemix
+  Archetypes
+- [`reexports`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`assessHeReadiness`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`assess_he_readiness`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`isHeReady`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`is_he_ready`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`routingPlan`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`routing_plan`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`summariseHeReadiness`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`summarise_he_readiness`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`tableHeReadiness`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`table_he_readiness`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`plotHeReadiness`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`plot_he_readiness`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`addInpatients`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`addHospitalizations`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`addInpatient`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`addIcuStays`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`addEmergencyCare`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`addEmergency`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`addEmergencyVisits`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`addOutpatientVisits`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`addVisits`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`addPrescriptions`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`addProcedures`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`computeHospitalizationCohorts`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`compute_hospitalization_cohorts`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`computeInfusionCohorts`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`computeVisitCohorts`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`compute_visit_cohorts`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`summariseUtilization`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`tableUtilization`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`plotUtilization`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`addCosts`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`summariseCosts`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`tableCosts`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`plotCosts`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`resolveCasemix`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`resolve_casemix`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`prepareHospitalCosts`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`prepare_hospital_costs`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`costProvenance`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`cost_provenance`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`getReferenceTariffs`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`get_reference_tariffs`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`inflateCosts`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`inflate_costs`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`normalizeCasemixCode`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`normalize_casemix_code`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`init`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`summarise_baseline`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`extract_hcru`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`extractHcru`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`runHospitalHeor`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`run_hospital_heor`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`fit_ps`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`adjust_ps`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`assess_balance`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`compile_trajectories`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`simulate_economics`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`run_cea`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`plot_ceac`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`plot_plane`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  [`table_summary`](https://iomedhealth.github.io/omopHeor/reference/reexports.md)
+  : Objects exported from other packages

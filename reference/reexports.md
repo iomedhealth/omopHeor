@@ -6,7 +6,19 @@ to see their documentation.
 - CohortCosts:
 
   [`addCosts()`](https://rdrr.io/pkg/CohortCosts/man/addCosts.html),
+  [`cost_provenance()`](https://rdrr.io/pkg/CohortCosts/man/costProvenance.html),
+  [`costProvenance()`](https://rdrr.io/pkg/CohortCosts/man/costProvenance.html),
+  [`get_reference_tariffs()`](https://rdrr.io/pkg/CohortCosts/man/getReferenceTariffs.html),
+  [`getReferenceTariffs()`](https://rdrr.io/pkg/CohortCosts/man/getReferenceTariffs.html),
+  [`inflate_costs()`](https://rdrr.io/pkg/CohortCosts/man/inflateCosts.html),
+  [`inflateCosts()`](https://rdrr.io/pkg/CohortCosts/man/inflateCosts.html),
+  [`normalize_casemix_code()`](https://rdrr.io/pkg/CohortCosts/man/normalizeCasemixCode.html),
+  [`normalizeCasemixCode()`](https://rdrr.io/pkg/CohortCosts/man/normalizeCasemixCode.html),
   [`plotCosts()`](https://rdrr.io/pkg/CohortCosts/man/plotCosts.html),
+  [`prepare_hospital_costs()`](https://rdrr.io/pkg/CohortCosts/man/prepareHospitalCosts.html),
+  [`prepareHospitalCosts()`](https://rdrr.io/pkg/CohortCosts/man/prepareHospitalCosts.html),
+  [`resolve_casemix()`](https://rdrr.io/pkg/CohortCosts/man/resolveCasemix.html),
+  [`resolveCasemix()`](https://rdrr.io/pkg/CohortCosts/man/resolveCasemix.html),
   [`summariseCosts()`](https://rdrr.io/pkg/CohortCosts/man/summariseCosts.html),
   [`tableCosts()`](https://rdrr.io/pkg/CohortCosts/man/tableCosts.html)
 
@@ -22,9 +34,26 @@ to see their documentation.
   [`plot_ceac()`](https://rdrr.io/pkg/CohortEconomics/man/plot_ceac.html),
   [`plot_plane()`](https://rdrr.io/pkg/CohortEconomics/man/plot_plane.html),
   [`run_cea()`](https://rdrr.io/pkg/CohortEconomics/man/run_cea.html),
+  [`run_hospital_heor()`](https://rdrr.io/pkg/CohortEconomics/man/runHospitalHeor.html),
+  [`runHospitalHeor()`](https://rdrr.io/pkg/CohortEconomics/man/runHospitalHeor.html),
   [`simulate_economics()`](https://rdrr.io/pkg/CohortEconomics/man/simulate_economics.html),
   [`summarise_baseline()`](https://rdrr.io/pkg/CohortEconomics/man/summarise_baseline.html),
   [`table_summary()`](https://rdrr.io/pkg/CohortEconomics/man/table_summary.html)
+
+- CohortReadiness:
+
+  [`assess_he_readiness()`](https://rdrr.io/pkg/CohortReadiness/man/assessHeReadiness.html),
+  [`assessHeReadiness()`](https://rdrr.io/pkg/CohortReadiness/man/assessHeReadiness.html),
+  [`is_he_ready()`](https://rdrr.io/pkg/CohortReadiness/man/isHeReady.html),
+  [`isHeReady()`](https://rdrr.io/pkg/CohortReadiness/man/isHeReady.html),
+  [`plot_he_readiness()`](https://rdrr.io/pkg/CohortReadiness/man/plotHeReadiness.html),
+  [`plotHeReadiness()`](https://rdrr.io/pkg/CohortReadiness/man/plotHeReadiness.html),
+  [`routing_plan()`](https://rdrr.io/pkg/CohortReadiness/man/routingPlan.html),
+  [`routingPlan()`](https://rdrr.io/pkg/CohortReadiness/man/routingPlan.html),
+  [`summarise_he_readiness()`](https://rdrr.io/pkg/CohortReadiness/man/summariseHeReadiness.html),
+  [`summariseHeReadiness()`](https://rdrr.io/pkg/CohortReadiness/man/summariseHeReadiness.html),
+  [`table_he_readiness()`](https://rdrr.io/pkg/CohortReadiness/man/tableHeReadiness.html),
+  [`tableHeReadiness()`](https://rdrr.io/pkg/CohortReadiness/man/tableHeReadiness.html)
 
 - CohortUtilisation:
 

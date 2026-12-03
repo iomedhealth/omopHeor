@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="index.html">omopHeor</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -43,6 +43,7 @@
     <li><a class="dropdown-item" href="articles/cohort-utilization.html">Cohort Utilization &amp; Cost Enrichment</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Deep Dives</h6></li>
+    <li><a class="dropdown-item" href="articles/hospital-readiness-heor.html">Adaptive Hospital HEOR: Readiness, Casemix Grouping &amp; Reference Tariffs</a></li>
     <li><a class="dropdown-item" href="articles/hcru_logic.html">HCRU Extraction Logic</a></li>
   </ul>
 </li>
@@ -65,7 +66,7 @@
 <img src="logo.svg" class="logo" alt=""><h1 id="omopheor---heor--hcru-on-omop">omopHeor <br> HEOR &amp; HCRU on OMOP<a class="anchor" aria-label="anchor" href="#omopheor---heor--hcru-on-omop"></a>
 </h1>
 </div>
-<p><a href="https://github.com/iomedhealth/omopHeor/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/iomedhealth/omopHeor/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a> <a href="https://iomedhealth.github.io/omopHeor/"><img src="https://github.com/iomedhealth/omopHeor/actions/workflows/pkgdown.yaml/badge.svg" alt="pkgdown"></a> <a href="https://github.com/iomedhealth/omopHeor/releases" class="external-link"><img src="https://img.shields.io/badge/version-0.6.1-blue.svg" alt="Version"></a> <a href="https://opensource.org/licenses/MIT" class="external-link"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a></p>
+<p><a href="https://github.com/iomedhealth/omopHeor/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/iomedhealth/omopHeor/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a> <a href="https://iomedhealth.github.io/omopHeor/"><img src="https://github.com/iomedhealth/omopHeor/actions/workflows/pkgdown.yaml/badge.svg" alt="pkgdown"></a> <a href="https://github.com/iomedhealth/omopHeor/releases" class="external-link"><img src="https://img.shields.io/badge/version-0.8.0-blue.svg" alt="Version"></a> <a href="https://opensource.org/licenses/MIT" class="external-link"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a></p>
 <p><strong>omopHeor</strong> is an R-based analytical ecosystem developed by <a href="https://www.iomed.health/" class="external-link">IOMED</a> for Real-World Evidence (RWE) and Health Economics and Outcomes Research (HEOR). It streamlines the end-to-end process of Healthcare Resource Utilization (HCRU) analysis, direct medical costing, and Cost-Effectiveness Analysis (CEA) directly on observational healthcare data structured in the <strong>OMOP Common Data Model (CDM)</strong>.</p>
 <div class="section level2">
 <h2 id="key-features">Key Features<a class="anchor" aria-label="anchor" href="#key-features"></a>
@@ -74,15 +75,17 @@
 <li>
 <strong>OMOP CDM Native</strong>: Connects directly to OMOP CDM databases via <code>CDMConnector</code> and <code>omopgenerics</code>.</li>
 <li>
-<strong>Modular Monorepo Architecture</strong>: Decouples lightweight HCRU extraction (<code>CohortUtilisation</code>), direct costing (<code>CohortCosts</code>), and HEOR modeling (<code>CohortEconomics</code>) under a unified metapackage (<code>omopHeor</code>).</li>
+<strong>Modular Monorepo Architecture</strong>: Decouples HE feasibility diagnostics (<code>CohortReadiness</code>), lightweight HCRU extraction (<code>CohortUtilisation</code>), direct &amp; casemix costing (<code>CohortCosts</code>), and HEOR modeling (<code>CohortEconomics</code>) under a unified metapackage (<code>omopHeor</code>).</li>
+<li>
+<strong>Automated Hospital Readiness &amp; Casemix Fallback</strong>: Probes encounter grain (<code>visit_occurrence</code> vs <code>visit_detail</code>), specialty granularity (<code>OMOP-standard</code> vs <code>OMOP-source</code>), computes missing <strong>MS-DRG</strong> / <strong>HRG4+</strong> groups via <a href="https://github.com/iomedhealth/opendrg" class="external-link"><code>opendrg</code></a>, and falls back to bundled <strong>Spain (<code>es_sns</code>)</strong>, <strong>UK (<code>uk_nhs</code>)</strong>, and <strong>US (<code>us_cms</code>)</strong> reference tariffs when <code>COST</code> is absent.</li>
 <li>
 <strong>3-Layer Care Utilization Suite</strong>: Episode constructors, in-database column enrichers, and standardized GT / Flextable reporting.</li>
 <li>
-<strong>Direct Medical Cost Extraction</strong>: Polymorphic OMOP <code>COST</code> table linkage across visits, drugs, and procedures with automated zero-fill handling.</li>
+<strong>Direct Medical Cost Extraction</strong>: Polymorphic OMOP <code>COST</code> table linkage across visits, drugs, and procedures with automated zero-fill or casemix-tariff fallback.</li>
 <li>
 <strong>End-to-End Decision Science</strong>: Propensity score adjustment (<code>Cyclops</code>), Markov state-transition models, and CEA visualizations (<code>BCEA</code>).</li>
 <li>
-<strong>Instant Prototyping</strong>: Includes <code><a href="reference/mockOmopHeor.html">mockOmopHeor()</a></code> providing an in-memory synthetic DuckDB OMOP CDM database.</li>
+<strong>Instant Prototyping</strong>: Includes <code><a href="reference/mockOmopHeor.html">mockOmopHeor()</a></code> and <code><a href="reference/mockHospitalCdm.html">mockHospitalCdm()</a></code> providing in-memory synthetic DuckDB OMOP CDM databases.</li>
 </ul>
 </div>
 <div class="section level2">
@@ -105,9 +108,13 @@
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pkg_install.html" class="external-link">pkg_install</a></span><span class="op">(</span><span class="st">"iomedhealth/omopHeor"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Or install individual standalone domain packages</span></span>
+<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pkg_install.html" class="external-link">pkg_install</a></span><span class="op">(</span><span class="st">"iomedhealth/omopHeor/packages/CohortReadiness"</span><span class="op">)</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pkg_install.html" class="external-link">pkg_install</a></span><span class="op">(</span><span class="st">"iomedhealth/omopHeor/packages/CohortUtilisation"</span><span class="op">)</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pkg_install.html" class="external-link">pkg_install</a></span><span class="op">(</span><span class="st">"iomedhealth/omopHeor/packages/CohortCosts"</span><span class="op">)</span></span>
-<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pkg_install.html" class="external-link">pkg_install</a></span><span class="op">(</span><span class="st">"iomedhealth/omopHeor/packages/CohortEconomics"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pkg_install.html" class="external-link">pkg_install</a></span><span class="op">(</span><span class="st">"iomedhealth/omopHeor/packages/CohortEconomics"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Optional: install opendrg for dynamic MS-DRG / NHS HRG4+ casemix grouping</span></span>
+<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pkg_install.html" class="external-link">pkg_install</a></span><span class="op">(</span><span class="st">"iomedhealth/opendrg"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="quick-start-1-in-database-cohort-utilization--cost-enrichment">Quick Start 1: In-Database Cohort Utilization &amp; Cost Enrichment<a class="anchor" aria-label="anchor" href="#quick-start-1-in-database-cohort-utilization--cost-enrichment"></a>
@@ -176,6 +183,25 @@
 <span><span class="fu"><a href="https://rdrr.io/pkg/CohortEconomics/man/plot_ceac.html" class="external-link">plot_ceac</a></span><span class="op">(</span><span class="va">study</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/CohortEconomics/man/plot_plane.html" class="external-link">plot_plane</a></span><span class="op">(</span><span class="va">study</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/CohortEconomics/man/table_summary.html" class="external-link">table_summary</a></span><span class="op">(</span><span class="va">study</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="quick-start-3-adaptive-hospital-heor-readiness--dynamic-drghrg--tariff-fallback">Quick Start 3: Adaptive Hospital HEOR (Readiness + Dynamic DRG/HRG + Tariff Fallback)<a class="anchor" aria-label="anchor" href="#quick-start-3-adaptive-hospital-heor-readiness--dynamic-drghrg--tariff-fallback"></a>
+</h3>
+<p>Run HEOR on any hospital OMOP CDM even when <code>cdm$cost</code> and pre-computed DRGs are missing:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://iomedhealth.github.io/omopHeor/">omopHeor</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># UK CPRD-HES or Spanish CIE-10-ES hospital CDM without a COST table</span></span>
+<span><span class="va">cdm_hosp</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/mockHospitalCdm.html">mockHospitalCdm</a></span><span class="op">(</span><span class="st">"uk_hes"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># 1. Diagnose HE readiness (grain, specialty granularity, grouper &amp; cost route)</span></span>
+<span><span class="va">readiness</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/CohortReadiness/man/assessHeReadiness.html" class="external-link">assessHeReadiness</a></span><span class="op">(</span><span class="va">cdm_hosp</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/CohortReadiness/man/tableHeReadiness.html" class="external-link">tableHeReadiness</a></span><span class="op">(</span><span class="va">readiness</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># 2. Check readiness -&gt; compute HRG4+/MS-DRG via opendrg -&gt; apply reference tariffs -&gt; run CEA</span></span>
+<span><span class="va">cea</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/CohortEconomics/man/runHospitalHeor.html" class="external-link">runHospitalHeor</a></span><span class="op">(</span><span class="va">cdm_hosp</span>, timeHorizon <span class="op">=</span> <span class="fl">10</span>, nSamples <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span>
+<span><span class="va">cea</span><span class="op">$</span><span class="va">cost_provenance</span><span class="op">$</span><span class="va">tier_summary</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/CohortEconomics/man/table_summary.html" class="external-link">table_summary</a></span><span class="op">(</span><span class="va">cea</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="outputs">Outputs<a class="anchor" aria-label="anchor" href="#outputs"></a>
