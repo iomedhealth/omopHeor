@@ -29,13 +29,13 @@ routing.
 
 - [`tableHeReadiness()`](https://rdrr.io/pkg/CohortReadiness/man/tableHeReadiness.html)
   [`table_he_readiness()`](https://rdrr.io/pkg/CohortReadiness/man/tableHeReadiness.html)
-  : Format HE Readiness Checks as a Publication or Dashboard Table (from
-  CohortReadiness)
+  : Format HE Readiness Checks or Datasource Setting Scope as a Table
+  (from CohortReadiness)
 
 - [`plotHeReadiness()`](https://rdrr.io/pkg/CohortReadiness/man/plotHeReadiness.html)
   [`plot_he_readiness()`](https://rdrr.io/pkg/CohortReadiness/man/plotHeReadiness.html)
-  : Plot Health Economic Readiness Traffic-Light Profile (from
-  CohortReadiness)
+  : Plot Event-Level Health Economic Readiness Traffic-Light Profile
+  (from CohortReadiness)
 
 ## Stage 1: Cohort Generation
 
