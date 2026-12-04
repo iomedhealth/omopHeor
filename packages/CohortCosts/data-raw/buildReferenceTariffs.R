@@ -361,8 +361,61 @@ usCpi <- tibble::tibble(
 
 inflationIndices <- dplyr::bind_rows(esCpi, ukCpi, usCpi)
 
+# 6. Standard OMOP SNOMED -> ICD10CM / ICD10PCS Fallback Crosswalk for SNOMED-only CDMs
+snomedCrosswalk <- tibble::tribble(
+  ~snomed_concept_id, ~vocabulary_id, ~concept_code, ~concept_name,
+  # Oncology (Solid & Hematologic)
+  443396L,  "ICD10CM",  "C18.9",   "Malignant neoplasm of colon, unspecified",
+  4112853L, "ICD10CM",  "C50.919", "Malignant neoplasm of female breast",
+  197508L,  "ICD10CM",  "C67.9",   "Malignant neoplasm of bladder, unspecified",
+  4163261L, "ICD10CM",  "C61",     "Malignant neoplasm of prostate",
+  443388L,  "ICD10CM",  "C34.90",  "Malignant neoplasm of bronchus or lung",
+  4038838L, "ICD10CM",  "C85.90",  "Non-Hodgkin lymphoma, unspecified",
+  437233L,  "ICD10CM",  "C90.00",  "Multiple myeloma not having achieved remission",
+  138708L,  "ICD10CM",  "C92.00",  "Acute myeloblastic leukemia",
+  4244501L, "ICD10CM",  "D01.0",   "Carcinoma in situ of colon",
+  317510L,  "ICD10CM",  "C95.90",  "Leukemia, unspecified",
+  81250L,   "ICD10CM",  "D05.90",  "Carcinoma in situ of breast",
+  255507L,  "ICD10CM",  "D02.20",  "Carcinoma in situ of bronchus and lung",
+  140057L,  "ICD10CM",  "C91.10",  "Chronic lymphocytic leukemia of B-cell type",
+  4038835L, "ICD10CM",  "C81.90",  "Hodgkin lymphoma, unspecified",
+  200970L,  "ICD10CM",  "D07.5",   "Carcinoma in situ of prostate",
+  133154L,  "ICD10CM",  "C90.10",  "Plasma cell leukemia",
+  4003188L, "ICD10CM",  "C91.50",  "Adult T-cell lymphoma/leukemia",
+  # Herpes Zoster & Neurological / Ophthalmic Complications
+  443943L,  "ICD10CM",  "B02.9",   "Zoster without complications",
+  436336L,  "ICD10CM",  "B02.29",  "Other postherpetic nervous system involvement",
+  4045976L, "ICD10CM",  "B02.0",   "Zoster encephalitis",
+  4265860L, "ICD10CM",  "B02.33",  "Zoster keratitis",
+  4071164L, "ICD10CM",  "B02.29",  "Postherpetic neuralgia",
+  # Cardiovascular, Respiratory, GI, Renal, Metabolic & Infectious Core Phenotypes
+  312327L,  "ICD10CM",  "I21.4",   "Non-ST elevation myocardial infarction",
+  4329847L, "ICD10CM",  "I21.9",   "Acute myocardial infarction, unspecified",
+  316139L,  "ICD10CM",  "I50.9",   "Heart failure, unspecified",
+  313217L,  "ICD10CM",  "I48.91",  "Unspecified atrial fibrillation",
+  381591L,  "ICD10CM",  "I63.9",   "Cerebral infarction, unspecified",
+  316866L,  "ICD10CM",  "I10",     "Essential (primary) hypertension",
+  255573L,  "ICD10CM",  "J44.1",   "Chronic obstructive pulmonary disease with acute exacerbation",
+  255848L,  "ICD10CM",  "J18.9",   "Pneumonia, unspecified organism",
+  317009L,  "ICD10CM",  "J45.909", "Unspecified asthma, uncomplicated",
+  192671L,  "ICD10CM",  "K92.2",   "Gastrointestinal hemorrhage, unspecified",
+  197320L,  "ICD10CM",  "N17.9",   "Acute kidney failure, unspecified",
+  46271022L,"ICD10CM",  "N18.9",   "Chronic kidney disease, unspecified",
+  193782L,  "ICD10CM",  "N18.6",   "End stage renal disease",
+  201826L,  "ICD10CM",  "E11.9",   "Type 2 diabetes mellitus without complications",
+  132797L,  "ICD10CM",  "A41.9",   "Sepsis, unspecified organism",
+  442560L,  "ICD10CM",  "S72.009A","Fracture of unspecified part of neck of femur",
+  80180L,   "ICD10CM",  "M16.9",   "Osteoarthritis of hip, unspecified",
+  # Core Inpatient Procedures (Oncology, Cardiac, Orthopaedic)
+  4273629L, "ICD10PCS", "3E03305", "Introduction of Other Antineoplastic into Peripheral Vein",
+  45766298L,"ICD10PCS", "3E03305", "Combined chemo-radiation antineoplastic infusion",
+  4295112L, "ICD10PCS", "3E0330M", "Introduction of Monoclonal Antibody into Peripheral Vein",
+  608175L,  "ICD10PCS", "XW033C7", "CAR-T cell immunotherapy infusion",
+  4163872L, "ICD10PCS", "02703ZZ", "Dilation of Coronary Artery, One Artery, Percutaneous"
+)
+
 referenceTariffBundle <- list(
-  version = "2026.1",
+  version = "2026.2",
   price_year = 2026L,
   casemix = list(
     es_sns = dplyr::bind_rows(
@@ -374,6 +427,7 @@ referenceTariffBundle <- list(
   ),
   settings = settingTariffs,
   inflation = inflationIndices,
+  snomed_crosswalk = snomedCrosswalk,
   base_rates = list(
     es_sns = list(currency = "EUR", msdrg_base_rate = esBaseRate2026),
     uk_nhs = list(currency = "GBP", msdrg_base_rate = NA_real_),

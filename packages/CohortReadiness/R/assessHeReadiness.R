@@ -8,7 +8,8 @@
 #' consumed by downstream casemix grouping (`opendrg`), tariff imputation
 #' (`CohortCosts`), and CEA modeling (`CohortEconomics`).
 #'
-#' @param cdm A `cdm_reference` object (or named list of OMOP tables).
+#' @param cdm A `cdm_reference`, a `cohort_table` (whose parent `cdm_reference`
+#'   is resolved automatically), or a named list of OMOP tables.
 #' @param cohort Optional cohort table name in `cdm` or `cohort_table` object to
 #'   scope readiness checks to a target study population. Default: `NULL` (all subjects).
 #' @param studyRange Optional Date vector of length 2 (`c(startDate, endDate)`)
@@ -34,8 +35,14 @@ assessHeReadiness <- function(
   minCoverageReview = 0.50
 ) {
   jurisdiction <- match.arg(jurisdiction)
+  if (inherits(cdm, "cohort_table") || inherits(cdm, "cdm_table")) {
+    if (is.null(cohort)) {
+      cohort <- cdm
+    }
+    cdm <- omopgenerics::cdmReference(cdm)
+  }
   if (!is.list(cdm)) {
-    cli::cli_abort("Argument 'cdm' must be a 'cdm_reference' or named list of OMOP tables.")
+    cli::cli_abort("Argument 'cdm' must be a 'cdm_reference', 'cohort_table', or named list of OMOP tables.")
   }
 
   cdmLabel <- tryCatch(CDMConnector::cdmName(cdm), error = function(e) NULL)
@@ -592,21 +599,26 @@ assessHeReadiness <- function(
   nIcd10pcs <- sum(as.integer(prVocabCounts[names(prVocabCounts) %in% c("ICD10PCS", "CIE10ES")]))
 
   useVocabFallback <- FALSE
-  if (nIcd10cm == 0L && nIcd10uk == 0L && "SNOMED" %in% names(dxVocabCounts) &&
-    "concept_relationship" %in% tblNames && "concept" %in% tblNames) {
-    nCr <- cdm$concept_relationship |>
-      dplyr::filter(.data$relationship_id == "Maps to") |>
-      utils::head(5L) |>
-      dplyr::collect() |>
-      nrow()
-    if (nCr > 0L) {
-      useVocabFallback <- TRUE
+  useSnomedBridge <- FALSE
+  if (nIcd10cm == 0L && nIcd10uk == 0L && "SNOMED" %in% names(dxVocabCounts)) {
+    if ("concept_relationship" %in% tblNames && "concept" %in% tblNames) {
+      nCr <- cdm$concept_relationship |>
+        dplyr::filter(.data$relationship_id == "Maps to") |>
+        utils::head(5L) |>
+        dplyr::collect() |>
+        nrow()
+      if (nCr > 0L) {
+        useVocabFallback <- TRUE
+      }
+    }
+    if (!useVocabFallback && jurisdiction != "uk_nhs") {
+      useSnomedBridge <- TRUE
     }
   }
 
   grouperSystem <- if (nIcd10uk > 0L) {
     "hrg4plus"
-  } else if (nIcd10cm > 0L || useVocabFallback) {
+  } else if (nIcd10cm > 0L || useVocabFallback || useSnomedBridge) {
     "msdrg"
   } else {
     "none"
@@ -784,6 +796,7 @@ assessHeReadiness <- function(
     granularity_ratio = granRatio,
     grouper_system = grouperSystem,
     vocabulary_fallback = useVocabFallback,
+    snomed_bridge = useSnomedBridge,
     principal_strategy = principalStrategy,
     cost_strategy = costStrategy,
     detected_drg_vocab = detectedDrgVocab,

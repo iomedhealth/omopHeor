@@ -92,6 +92,8 @@ inferQuickRouting <- function(cdm, jurisdiction = "auto", readiness = NULL) {
           grouperSystem <- "hrg4plus"
         } else if (any(voc$vocabulary_id %in% c("ICD10CM", "ICD10PCS", "CIE10ES"))) {
           grouperSystem <- "msdrg"
+        } else if (any(voc$vocabulary_id == "SNOMED") && jurisdiction != "uk_nhs") {
+          grouperSystem <- "msdrg"
         }
       }
     }
@@ -165,26 +167,36 @@ resolveCasemix <- function(
   readiness = NULL
 ) {
   jurisdiction <- match.arg(jurisdiction)
+  if (inherits(cdm, "cohort_table") || inherits(cdm, "cdm_table")) {
+    if (is.null(cohort)) {
+      cohort <- cdm
+    }
+    cdm <- omopgenerics::cdmReference(cdm)
+  }
   rp <- inferQuickRouting(cdm = cdm, jurisdiction = jurisdiction, readiness = readiness)
   juris <- rp$jurisdiction
 
   inpatientConcepts <- c(9201L, 262L, 8717L, 581379L)
-  voDf <- cdm$visit_occurrence |>
+  subIdVec <- NULL
+  if (!is.null(cohort)) {
+    cohortTbl <- if (is.character(cohort)) cdm[[cohort]] else cohort
+    pCol <- if ("subject_id" %in% colnames(cohortTbl)) "subject_id" else "person_id"
+    subIds <- cohortTbl |> dplyr::select(pid = dplyr::all_of(pCol)) |> dplyr::distinct() |> dplyr::collect()
+    subIdVec <- as.integer(subIds$pid)
+  }
+
+  voQuery <- cdm$visit_occurrence |>
     dplyr::select(
       "visit_occurrence_id",
       "person_id",
       "visit_concept_id",
       "visit_start_date",
       dplyr::any_of(c("visit_end_date", "admitted_from_concept_id", "admitting_source_concept_id"))
-    ) |>
-    dplyr::collect()
-
-  if (!is.null(cohort)) {
-    cohortTbl <- if (is.character(cohort)) cdm[[cohort]] else cohort
-    pCol <- if ("subject_id" %in% colnames(cohortTbl)) "subject_id" else "person_id"
-    subIds <- cohortTbl |> dplyr::select(pid = dplyr::all_of(pCol)) |> dplyr::distinct() |> dplyr::collect()
-    voDf <- voDf |> dplyr::filter(.data$person_id %in% subIds$pid)
+    )
+  if (!is.null(subIdVec)) {
+    voQuery <- voQuery |> dplyr::filter(.data$person_id %in% !!subIdVec)
   }
+  voDf <- voQuery |> dplyr::collect()
 
   inpVo <- voDf |>
     dplyr::filter(.data$visit_concept_id %in% inpatientConcepts) |>
@@ -277,13 +289,14 @@ resolveCasemix <- function(
 
   if (useHrg) {
     ver <- if (!is.null(grouperVersion)) grouperVersion else "2025-26-lp"
+    hrgPrincipal <- if (resolvedPrincipal == "cohort_codelist" && !inherits(cohort, "cohort_table")) "first" else resolvedPrincipal
     hrgRes <- callOpendrg(
       "omop_hrg",
-      cdm = cdm,
+      cdm = if (hrgPrincipal == "cohort_codelist") cohort else cdm,
       visit_concept_ids = inpatientConcepts,
       visit_ids = inpVo$visit_occurrence_id,
       episodes = resolvedEpisodes,
-      principal = resolvedPrincipal,
+      principal = hrgPrincipal,
       tables = ver
     )
     spellsDf <- hrgRes$spells |>
@@ -331,12 +344,111 @@ resolveCasemix <- function(
   }
 
   ver <- if (!is.null(grouperVersion)) grouperVersion else "44.0"
+
+  # Read-only in-memory SNOMED -> ICD10CM/PCS bridge when source ICD concepts were stripped
+  cdmForMsdrg <- cdm
+  casemixSourceTag <- paste0("opendrg_msdrg_", ver)
+  inpVisitIds <- as.integer(inpVo$visit_occurrence_id)
+
+  needSnomedBridge <- isTRUE(rp$snomed_bridge)
+  if (!needSnomedBridge && "condition_occurrence" %in% names(cdm)) {
+    chkCond <- cdm$condition_occurrence |>
+      dplyr::filter(.data$visit_occurrence_id %in% !!inpVisitIds) |>
+      dplyr::select(dplyr::any_of(c("condition_source_concept_id", "condition_concept_id"))) |>
+      utils::head(50L) |>
+      dplyr::collect()
+    hasSrcCid <- "condition_source_concept_id" %in% colnames(chkCond) &&
+      any(!is.na(chkCond$condition_source_concept_id) & chkCond$condition_source_concept_id != 0L)
+    if (!hasSrcCid && nrow(chkCond) > 0L && !isTRUE(rp$vocabulary_fallback)) {
+      needSnomedBridge <- TRUE
+    }
+  }
+
+  if (needSnomedBridge) {
+    bundle <- loadReferenceTariffBundle()
+    xwalk <- bundle$snomed_crosswalk
+    if (!is.null(xwalk) && nrow(xwalk) > 0L) {
+      dxXwalk <- xwalk |>
+        dplyr::filter(.data$vocabulary_id == "ICD10CM") |>
+        dplyr::mutate(bridge_cid = 900000L + dplyr::row_number())
+      prXwalk <- xwalk |>
+        dplyr::filter(.data$vocabulary_id == "ICD10PCS") |>
+        dplyr::mutate(bridge_cid = 910000L + dplyr::row_number())
+
+      inpPersonIds <- unique(as.integer(inpVo$person_id))
+      pLoc <- cdm$person |>
+        dplyr::filter(.data$person_id %in% !!inpPersonIds) |>
+        dplyr::collect()
+      vLoc <- cdm$visit_occurrence |>
+        dplyr::filter(.data$visit_occurrence_id %in% !!inpVisitIds) |>
+        dplyr::collect()
+      cLoc <- cdm$condition_occurrence |>
+        dplyr::filter(.data$visit_occurrence_id %in% !!inpVisitIds) |>
+        dplyr::collect() |>
+        dplyr::left_join(
+          dxXwalk |> dplyr::select("snomed_concept_id", "bridge_cid"),
+          by = c("condition_concept_id" = "snomed_concept_id")
+        ) |>
+        dplyr::mutate(condition_source_concept_id = dplyr::coalesce(.data$bridge_cid, 0L)) |>
+        dplyr::select(-"bridge_cid")
+
+      prLoc <- if ("procedure_occurrence" %in% names(cdm)) {
+        cdm$procedure_occurrence |>
+          dplyr::filter(.data$visit_occurrence_id %in% !!inpVisitIds) |>
+          dplyr::collect() |>
+          dplyr::left_join(
+            prXwalk |> dplyr::select("snomed_concept_id", "bridge_cid"),
+            by = c("procedure_concept_id" = "snomed_concept_id")
+          ) |>
+          dplyr::mutate(procedure_source_concept_id = dplyr::coalesce(.data$bridge_cid, 0L)) |>
+          dplyr::select(-"bridge_cid")
+      } else {
+        NULL
+      }
+
+      dLoc <- if ("death" %in% names(cdm)) {
+        cdm$death |> dplyr::filter(.data$person_id %in% !!inpPersonIds) |> dplyr::collect()
+      } else {
+        NULL
+      }
+
+      conceptBridge <- dplyr::bind_rows(
+        dxXwalk |> dplyr::transmute(
+          concept_id = .data$bridge_cid,
+          vocabulary_id = "ICD10CM",
+          concept_code = .data$concept_code
+        ),
+        prXwalk |> dplyr::transmute(
+          concept_id = .data$bridge_cid,
+          vocabulary_id = "ICD10PCS",
+          concept_code = .data$concept_code
+        )
+      )
+
+      cdmForMsdrg <- list(
+        person = pLoc,
+        visit_occurrence = vLoc,
+        condition_occurrence = cLoc,
+        concept = conceptBridge
+      )
+      if (!is.null(prLoc)) cdmForMsdrg$procedure_occurrence <- prLoc
+      if (!is.null(dLoc)) cdmForMsdrg$death <- dLoc
+      casemixSourceTag <- paste0("opendrg_msdrg_", ver, "_snomed_bridge")
+    }
+  }
+
+  msPrincipal <- if (resolvedPrincipal == "cohort_codelist" && (needSnomedBridge || !inherits(cohort, "cohort_table"))) {
+    "first"
+  } else {
+    resolvedPrincipal
+  }
+
   msRes <- callOpendrg(
     "omop_msdrg",
-    cdm = cdm,
+    cdm = if (msPrincipal == "cohort_codelist") cohort else cdmForMsdrg,
     visit_concept_ids = inpatientConcepts,
     visit_ids = inpVo$visit_occurrence_id,
-    principal = resolvedPrincipal,
+    principal = msPrincipal,
     vocabulary_fallback = isTRUE(rp$vocabulary_fallback),
     tables = ver
   )
@@ -374,7 +486,7 @@ resolveCasemix <- function(
     med_surg = if ("med_surg" %in% colnames(mergedMs)) as.character(mergedMs$med_surg) else NA_character_,
     los = mergedMs$los,
     is_valid_group = validMask,
-    casemix_source = paste0("opendrg_msdrg_", ver)
+    casemix_source = casemixSourceTag
   )
   qual <- tryCatch(callOpendrg("omop_msdrg_quality", msRes), error = function(e) NULL)
   attr(outMs, "casemix_quality") <- qual

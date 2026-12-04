@@ -24,7 +24,8 @@ assess_he_readiness(
 )
 }
 \arguments{
-\item{cdm}{A \code{cdm_reference} object (or named list of OMOP tables).}
+\item{cdm}{A \code{cdm_reference}, a \code{cohort_table} (whose parent \code{cdm_reference}
+is resolved automatically), or a named list of OMOP tables.}
 
 \item{cohort}{Optional cohort table name in \code{cdm} or \code{cohort_table} object to
 scope readiness checks to a target study population. Default: \code{NULL} (all subjects).}
