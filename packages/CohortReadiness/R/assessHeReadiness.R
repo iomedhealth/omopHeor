@@ -1,40 +1,51 @@
 #' Assess Health Economic Data Readiness of an OMOP CDM
 #'
 #' @description
-#' Evaluates whether an OMOP Common Data Model (CDM) database has the structural,
-#' clinical, specialty, casemix, and financial completeness required to support
-#' Health Economics and Outcomes Research (HEOR). Produces traffic-light readiness
-#' checks (`"Ready"`, `"Review"`, `"Limited"`) and an automated `routing_plan`
-#' consumed by downstream casemix grouping (`opendrg`), tariff imputation
-#' (`CohortCosts`), and CEA modeling (`CohortEconomics`).
+#' Evaluates whether an OMOP Common Data Model (CDM) database can support Health
+#' Economics and Outcomes Research (HEOR) by cleanly separating two concepts:
+#' 1. **Datasource Setting Scope (`setting_scope`)**: Which care settings exist
+#'    in the CDM (`Captured` vs. `Not Captured`) alongside descriptive patient
+#'    utilization prevalence (never penalized as missing data, since zero
+#'    utilization is a valid clinical state).
+#' 2. **Conditional Event-Level Completeness (`checks`)**: Graded `"Ready"`,
+#'    `"Review"`, `"Limited"`, or `"Not Applicable"` strictly using **recorded
+#'    events** as denominators (e.g., mapped `visit_concept_id != 0` among
+#'    visits, plausible closed LOS `<= maxPlausibleLos` among inpatient stays,
+#'    structured EHR vs. NLP `32858` coding among stays, provider/specialty
+#'    completeness among encounters, and native cost/DRG coverage among visits).
 #'
 #' @param cdm A `cdm_reference`, a `cohort_table` (whose parent `cdm_reference`
 #'   is resolved automatically), or a named list of OMOP tables.
 #' @param cohort Optional cohort table name in `cdm` or `cohort_table` object to
-#'   scope readiness checks to a target study population. Default: `NULL` (all subjects).
+#'   scope readiness checks to a target study population. Default: `NULL`.
 #' @param studyRange Optional Date vector of length 2 (`c(startDate, endDate)`)
 #'   restricting visits evaluated. Default: `NULL`.
 #' @param jurisdiction Optional target jurisdiction hint: `"auto"`, `"uk_nhs"`,
 #'   `"es_sns"`, or `"us_cms"`. Default: `"auto"`.
-#' @param minCoverageReady Numeric proportion in `(0, 1]` above which a check is
-#'   classified as `"Ready"`. Default: `0.80`.
-#' @param minCoverageReview Numeric proportion in `(0, 1]` above which a check is
-#'   classified as `"Review"` (below is `"Limited"`). Default: `0.50`.
+#' @param maxPlausibleLos Integer maximum acute inpatient length of stay (days)
+#'   before an episode is flagged as potentially unclosed/outlier. Default: `90L`.
+#' @param minCoverageReady Numeric proportion in `(0, 1]` above which an
+#'   event-level completeness check is classified as `"Ready"`. Default: `0.80`.
+#' @param minCoverageReview Numeric proportion in `(0, 1]` above which an
+#'   event-level completeness check is classified as `"Review"`. Default: `0.50`.
 #'
 #' @return An S3 object of class `c("omopheor_readiness", "hermes_readiness", "list")`
-#'   containing `overall_status`, `heor_viable`, `checks`, `hospital_overview`,
-#'   `visit_structure`, `specialty_summary`, `specialty_matrix`, `cost_summary`,
-#'   and `routing_plan`.
+#'   containing `overall_status`, `heor_viable`, `setting_scope`, `checks`,
+#'   `hospital_overview`, `visit_structure`, `specialty_summary`,
+#'   `specialty_matrix`, `cost_summary`, and `routing_plan`.
 #' @export
 assessHeReadiness <- function(
   cdm,
   cohort = NULL,
   studyRange = NULL,
   jurisdiction = c("auto", "uk_nhs", "es_sns", "us_cms"),
+  maxPlausibleLos = 90L,
   minCoverageReady = 0.80,
   minCoverageReview = 0.50
 ) {
   jurisdiction <- match.arg(jurisdiction)
+  maxPlausibleLos <- as.integer(maxPlausibleLos)
+
   if (inherits(cdm, "cohort_table") || inherits(cdm, "cdm_table")) {
     if (is.null(cohort)) {
       cohort <- cdm
@@ -61,6 +72,7 @@ assessHeReadiness <- function(
       check_id = "core_tables",
       domain = "Core Structure",
       check_label = "Required OMOP tables present (person, visit_occurrence)",
+      denominator_unit = "tables",
       why_it_matters = "Required to identify subjects and healthcare encounters",
       coverage = 0.0,
       status = "Limited",
@@ -76,6 +88,8 @@ assessHeReadiness <- function(
       provider_path = "visit_occurrence",
       specialty_mode = "omop_standard",
       grouper_system = "none",
+      vocabulary_fallback = FALSE,
+      snomed_bridge = FALSE,
       principal_strategy = "status",
       cost_strategy = "none"
     )
@@ -83,6 +97,7 @@ assessHeReadiness <- function(
       cdm_name = cdmLabel,
       overall_status = "Blocked",
       heor_viable = FALSE,
+      setting_scope = tibble::tibble(),
       checks = blockedChecks,
       hospital_overview = tibble::tibble(),
       visit_structure = tibble::tibble(),
@@ -118,39 +133,42 @@ assessHeReadiness <- function(
     scopedPersonIds <- unique(as.integer(scopedDf$person_id))
   }
 
-  personDf <- cdm$person |>
-    dplyr::select("person_id", dplyr::any_of(c("gender_concept_id", "year_of_birth"))) |>
-    dplyr::collect()
+  pQuery <- cdm$person |>
+    dplyr::select("person_id", dplyr::any_of(c("gender_concept_id", "year_of_birth")))
   if (!is.null(scopedPersonIds)) {
-    personDf <- personDf |> dplyr::filter(.data$person_id %in% scopedPersonIds)
+    pQuery <- pQuery |> dplyr::filter(.data$person_id %in% !!scopedPersonIds)
   }
+  personDf <- pQuery |> dplyr::collect()
   nPersons <- nrow(personDf)
 
-  # Probe 1: Observation period integrity
+  # Probe 1: Observation period validity (record/person structural check)
   nBadObs <- 0L
-  obsCoverage <- 0.0
+  obsCoverage <- NA_real_
   if ("observation_period" %in% tblNames && nPersons > 0L) {
-    obsDf <- cdm$observation_period |>
+    obsQuery <- cdm$observation_period |>
       dplyr::select(
         "person_id",
         "observation_period_start_date",
         "observation_period_end_date"
-      ) |>
-      dplyr::collect()
+      )
     if (!is.null(scopedPersonIds)) {
-      obsDf <- obsDf |> dplyr::filter(.data$person_id %in% scopedPersonIds)
+      obsQuery <- obsQuery |> dplyr::filter(.data$person_id %in% !!scopedPersonIds)
     }
-    badMask <- !is.na(obsDf$observation_period_start_date) &
-      !is.na(obsDf$observation_period_end_date) &
-      as.Date(obsDf$observation_period_end_date) < as.Date(obsDf$observation_period_start_date)
-    nBadObs <- sum(badMask, na.rm = TRUE)
-    validObsPersons <- unique(obsDf$person_id[!badMask])
-    obsCoverage <- length(intersect(personDf$person_id, validObsPersons)) / max(nPersons, 1L)
+    obsDf <- obsQuery |> dplyr::collect()
+    if (nrow(obsDf) > 0L) {
+      badMask <- !is.na(obsDf$observation_period_start_date) &
+        !is.na(obsDf$observation_period_end_date) &
+        as.Date(obsDf$observation_period_end_date) < as.Date(obsDf$observation_period_start_date)
+      nBadObs <- sum(badMask, na.rm = TRUE)
+      obsCoverage <- mean(!badMask)
+    } else {
+      obsCoverage <- 0.0
+    }
   } else if (nPersons > 0L) {
     obsCoverage <- 1.0
   }
 
-  # Probe 2: Visit structure & grain (visit_occurrence vs visit_detail)
+  # Probe 2: Visit structure, concept mapping & encounter grain
   voQuery <- cdm$visit_occurrence |>
     dplyr::select(
       "visit_occurrence_id",
@@ -175,6 +193,7 @@ assessHeReadiness <- function(
     voQuery <- voQuery |> dplyr::filter(.data$person_id %in% !!scopedPersonIds)
   }
   voDf <- voQuery |> dplyr::collect()
+
   if (!is.null(studyRange) && length(studyRange) == 2L) {
     sStart <- as.Date(studyRange[1])
     sEnd <- as.Date(studyRange[2])
@@ -187,7 +206,11 @@ assessHeReadiness <- function(
 
   nVo <- nrow(voDf)
   personsWithVisit <- length(unique(voDf$person_id))
-  visitAvailability <- if (nPersons > 0L) personsWithVisit / nPersons else 0.0
+
+  # Event-level check: % of recorded visit_occurrence rows mapped to standard concept (!= 0 & !NA)
+  nMappedVo <- if (nVo > 0L) sum(!is.na(voDf$visit_concept_id) & voDf$visit_concept_id != 0L) else 0L
+  nUnmappedVo <- nVo - nMappedVo
+  mappedVisitCov <- if (nVo > 0L) nMappedVo / nVo else NA_real_
 
   inpatientConcepts <- c(9201L, 262L, 8717L, 581379L, 32037L)
   outpatientConcepts <- c(9202L)
@@ -200,9 +223,25 @@ assessHeReadiness <- function(
   nEmVo <- sum(voDf$visit_concept_id %in% emergencyConcepts, na.rm = TRUE)
 
   personsInp <- length(unique(voDf$person_id[voDf$visit_concept_id %in% inpatientConcepts]))
-  personsOut <- length(unique(voDf$person_id[voDf$visit_concept_id %in% c(outpatientConcepts, primaryCareConcepts)]))
+  personsOut <- length(unique(voDf$person_id[voDf$visit_concept_id %in% outpatientConcepts]))
   personsPc <- length(unique(voDf$person_id[voDf$visit_concept_id %in% primaryCareConcepts]))
   personsEm <- length(unique(voDf$person_id[voDf$visit_concept_id %in% c(emergencyConcepts, 262L)]))
+
+  # Pharmacy & Mortality setting presence (descriptive scope, not penalized)
+  nDrugRows <- 0L
+  personsDrug <- 0L
+  if ("drug_exposure" %in% tblNames) {
+    dQuery <- cdm$drug_exposure |> dplyr::select("person_id")
+    if (!is.null(scopedPersonIds)) dQuery <- dQuery |> dplyr::filter(.data$person_id %in% !!scopedPersonIds)
+    nDrugRows <- as.integer(dQuery |> dplyr::tally() |> dplyr::pull())
+    personsDrug <- as.integer(dQuery |> dplyr::distinct() |> dplyr::tally() |> dplyr::pull())
+  }
+  nDeathRows <- 0L
+  if ("death" %in% tblNames) {
+    dtQuery <- cdm$death |> dplyr::select("person_id")
+    if (!is.null(scopedPersonIds)) dtQuery <- dtQuery |> dplyr::filter(.data$person_id %in% !!scopedPersonIds)
+    nDeathRows <- as.integer(dtQuery |> dplyr::tally() |> dplyr::pull())
+  }
 
   voWithProvider <- if ("provider_id" %in% colnames(voDf)) {
     sum(!is.na(voDf$provider_id) & voDf$provider_id != 0L)
@@ -216,6 +255,7 @@ assessHeReadiness <- function(
   vdVoRatio <- NA_real_
   pctMultiVd <- NA_real_
   nInpVd <- 0L
+  nPcVd <- 0L
   inpMultiVd <- FALSE
   vdDf <- tibble::tibble()
 
@@ -253,6 +293,7 @@ assessHeReadiness <- function(
     }
     if ("visit_detail_concept_id" %in% colnames(vdDf) && nVd > 0L) {
       nInpVd <- sum(vdDf$visit_detail_concept_id %in% inpatientConcepts, na.rm = TRUE)
+      nPcVd <- sum(vdDf$visit_detail_concept_id %in% primaryCareConcepts, na.rm = TRUE)
       inpMultiVd <- nInpVd > nInpVo && nInpVo > 0L
     }
   }
@@ -263,33 +304,79 @@ assessHeReadiness <- function(
   inpatientEpisodes <- if (inpMultiVd) "visit_detail" else "spell"
   providerPath <- if (useVdProviderPath) "visit_detail" else "visit_occurrence"
 
+  # Layer A: Datasource Setting Scope & Descriptive Patient Footprint (never graded Red/Amber!)
+  pcEventsTotal <- max(nPcVo, nPcVd)
+  settingScopeTbl <- tibble::tibble(
+    care_setting = c(
+      "Inpatient Hospitalisation",
+      "Outpatient Specialist",
+      "Emergency Department",
+      "Primary Care (GP)",
+      "Pharmacotherapy (Drugs)",
+      "All-Cause Mortality"
+    ),
+    captured_in_cdm = c(
+      nInpVo > 0L,
+      nOutVo > 0L,
+      (nEmVo > 0L || any(voDf$visit_concept_id == 262L, na.rm = TRUE)),
+      pcEventsTotal > 0L,
+      nDrugRows > 0L,
+      nDeathRows > 0L
+    ),
+    scope_status = ifelse(
+      c(
+        nInpVo > 0L,
+        nOutVo > 0L,
+        (nEmVo > 0L || any(voDf$visit_concept_id == 262L, na.rm = TRUE)),
+        pcEventsTotal > 0L,
+        nDrugRows > 0L,
+        nDeathRows > 0L
+      ),
+      "Captured",
+      "Not Captured"
+    ),
+    n_events = c(nInpVo, nOutVo, nEmVo, pcEventsTotal, nDrugRows, nDeathRows),
+    subjects_with_event = c(personsInp, personsOut, personsEm, personsPc, personsDrug, nDeathRows),
+    cohort_prevalence_pct = round(100 * c(
+      personsInp, personsOut, personsEm, personsPc, personsDrug, nDeathRows
+    ) / max(nPersons, 1L), 1)
+  )
+
   visitStructureTbl <- tibble::tibble(
     metric = c(
       "Total encounter records",
+      "Mapped visit_concept_id (!= 0)",
       "Records with provider_id linked",
       "VD : VO ratio",
       "Share of VOs with >1 VD row"
     ),
     visit_occurrence = c(
       as.character(nVo),
+      sprintf("%d (%.1f%%)", nMappedVo, 100 * nMappedVo / max(nVo, 1L)),
       sprintf("%d (%.1f%%)", voWithProvider, 100 * voWithProvider / max(nVo, 1L)),
       "-",
       "-"
     ),
     visit_detail = c(
       if (vdExists) as.character(nVd) else "0 (absent)",
+      if (vdExists && nVd > 0L && "visit_detail_concept_id" %in% colnames(vdDf)) {
+        nMapVd <- sum(!is.na(vdDf$visit_detail_concept_id) & vdDf$visit_detail_concept_id != 0L)
+        sprintf("%d (%.1f%%)", nMapVd, 100 * nMapVd / nVd)
+      } else {
+        "N/A"
+      },
       if (vdExists && nVd > 0L) sprintf("%d (%.1f%%)", nVdWithProvider, 100 * nVdWithProvider / max(nVd, 1L)) else "N/A",
       if (!is.na(vdVoRatio)) sprintf("%.2fx", vdVoRatio) else "N/A",
       if (!is.na(pctMultiVd)) sprintf("%.1f%%", 100 * pctMultiVd) else "N/A"
     )
   )
 
-  # Probe 3: Provider specialty completeness & granularity
+  # Probe 3: Provider specialty completeness & granularity (denominator = recorded encounters)
   denomGrainRecords <- if (useVdProviderPath) nVd else nVo
   providerLinkedCov <- if (denomGrainRecords > 0L) {
     (if (useVdProviderPath) nVdWithProvider else voWithProvider) / denomGrainRecords
   } else {
-    0.0
+    NA_real_
   }
 
   pctConceptUsable <- 0.0
@@ -356,7 +443,7 @@ assessHeReadiness <- function(
       dplyr::arrange(dplyr::desc(.data$n_records))
   }
 
-  usableSpecialtyCov <- max(pctConceptUsable, pctSourcePopulated)
+  usableSpecialtyCov <- if (denomGrainRecords > 0L) max(pctConceptUsable, pctSourcePopulated) else NA_real_
   specialtyMode <- if ((granRatio >= 3.0 && pctSourcePopulated >= minCoverageReview) ||
     (pctConceptUsable < minCoverageReview && pctSourcePopulated >= minCoverageReady)) {
     "omop_source"
@@ -364,19 +451,40 @@ assessHeReadiness <- function(
     "omop_standard"
   }
 
-  # Probe 4: Hospital casemix readiness
+  # Probe 4: Event-level Hospital Casemix Readiness (denominator = recorded inpatient stays!)
   inpStays <- voDf |> dplyr::filter(.data$visit_concept_id %in% inpatientConcepts)
   nInpStays <- nrow(inpStays)
 
-  admitCov <- 0.0
-  dischargeCov <- 0.0
-  primaryDxCov <- 0.0
-  secondaryDxCov <- 0.0
-  inpProcCov <- 0.0
+  losPlausibleCov <- NA_real_
+  nOutlierLos <- 0L
+  maxObservedLos <- 0L
+  admitCov <- NA_real_
+  dischargeCov <- NA_real_
+  dxLinkedCov <- NA_real_
+  structuredDxCov <- NA_real_
+  nNlpOnlyStays <- 0L
+  primaryDxCov <- NA_real_
+  secondaryDxCov <- NA_real_
+  inpProcCov <- NA_real_
   dxVocabCounts <- c()
   prVocabCounts <- c()
 
   if (nInpStays > 0L) {
+    # Check 4a: Inpatient date & LOS plausibility (closed & within [0, maxPlausibleLos])
+    hasEndCol <- "visit_end_date" %in% colnames(inpStays)
+    if (hasEndCol) {
+      sDates <- as.Date(inpStays$visit_start_date)
+      eDates <- as.Date(inpStays$visit_end_date)
+      losVals <- as.integer(eDates - sDates)
+      plausibleMask <- !is.na(eDates) & !is.na(losVals) & losVals >= 0L & losVals <= maxPlausibleLos
+      losPlausibleCov <- mean(plausibleMask)
+      nOutlierLos <- sum(!plausibleMask)
+      if (any(!is.na(losVals))) maxObservedLos <- max(losVals, na.rm = TRUE)
+    } else {
+      losPlausibleCov <- 0.0
+      nOutlierLos <- nInpStays
+    }
+
     admitCols <- intersect(
       c("admitted_from_concept_id", "admitting_source_concept_id", "admitted_from_source_value", "admitting_source_value"),
       colnames(inpStays)
@@ -387,7 +495,6 @@ assessHeReadiness <- function(
         vals <- inpStays[[ac]]
         hasAdmit <- hasAdmit | (!is.na(vals) & as.character(vals) != "" & as.character(vals) != "0")
       }
-      # ER+Inpatient concept 262 inherently encodes emergency admission
       hasAdmit <- hasAdmit | (inpStays$visit_concept_id == 262L)
       admitCov <- mean(hasAdmit)
     } else {
@@ -406,14 +513,17 @@ assessHeReadiness <- function(
       }
     }
     if ("death" %in% tblNames) {
-      deathIds <- cdm$death |>
-        dplyr::select("person_id") |>
-        dplyr::collect()
+      deathIds <- cdm$death |> dplyr::select("person_id") |> dplyr::collect()
       hasDisch <- hasDisch | (inpStays$person_id %in% deathIds$person_id)
     }
     dischargeCov <- mean(hasDisch)
 
-    # Check diagnoses linked to inpatient stays
+    # Check diagnoses among inpatient stays
+    dxLinkedCov <- 0.0
+    structuredDxCov <- 0.0
+    primaryDxCov <- 0.0
+    secondaryDxCov <- 0.0
+
     if ("condition_occurrence" %in% tblNames) {
       condQuery <- cdm$condition_occurrence |>
         dplyr::select(
@@ -437,7 +547,7 @@ assessHeReadiness <- function(
       } else {
         condDf |>
           dplyr::inner_join(
-            inpStays |> dplyr::select("visit_occurrence_id", "person_id", "visit_start_date", "visit_end_date"),
+            inpStays |> dplyr::select("visit_occurrence_id", "person_id", "visit_start_date", dplyr::any_of("visit_end_date")),
             by = "person_id",
             relationship = "many-to-many"
           ) |>
@@ -448,6 +558,19 @@ assessHeReadiness <- function(
       }
 
       if (nrow(inpCond) > 0L) {
+        staysAnyDx <- unique(inpCond$visit_occurrence_id)
+        dxLinkedCov <- length(intersect(inpStays$visit_occurrence_id, staysAnyDx)) / nInpStays
+
+        if ("condition_type_concept_id" %in% colnames(inpCond)) {
+          staysStructDx <- unique(inpCond$visit_occurrence_id[
+            is.na(inpCond$condition_type_concept_id) | inpCond$condition_type_concept_id != 32858L
+          ])
+          structuredDxCov <- length(intersect(inpStays$visit_occurrence_id, staysStructDx)) / nInpStays
+          nNlpOnlyStays <- length(setdiff(staysAnyDx, staysStructDx))
+        } else {
+          structuredDxCov <- dxLinkedCov
+        }
+
         primaryStatuses <- c(32901L, 32902L, 32903L)
         if ("condition_status_concept_id" %in% colnames(inpCond)) {
           staysWithPrimary <- unique(inpCond$visit_occurrence_id[inpCond$condition_status_concept_id %in% primaryStatuses])
@@ -475,28 +598,30 @@ assessHeReadiness <- function(
     }
 
     # Check procedures linked to inpatient stays
+    inpProcCov <- 0.0
     if ("procedure_occurrence" %in% tblNames) {
-      procDf <- cdm$procedure_occurrence |>
+      procQuery <- cdm$procedure_occurrence |>
         dplyr::select(
           "person_id",
           dplyr::any_of(c(
             "visit_occurrence_id",
             "procedure_concept_id",
             "procedure_source_concept_id",
+            "procedure_type_concept_id",
             "procedure_date"
           ))
-        ) |>
-        dplyr::collect()
+        )
       if (!is.null(scopedPersonIds)) {
-        procDf <- procDf |> dplyr::filter(.data$person_id %in% scopedPersonIds)
+        procQuery <- procQuery |> dplyr::filter(.data$person_id %in% !!scopedPersonIds)
       }
+      procDf <- procQuery |> dplyr::collect()
 
       inpProc <- if ("visit_occurrence_id" %in% colnames(procDf) && any(!is.na(procDf$visit_occurrence_id))) {
         procDf |> dplyr::filter(.data$visit_occurrence_id %in% inpStays$visit_occurrence_id)
       } else {
         procDf |>
           dplyr::inner_join(
-            inpStays |> dplyr::select("visit_occurrence_id", "person_id", "visit_start_date", "visit_end_date"),
+            inpStays |> dplyr::select("visit_occurrence_id", "person_id", "visit_start_date", dplyr::any_of("visit_end_date")),
             by = "person_id",
             relationship = "many-to-many"
           ) |>
@@ -526,11 +651,11 @@ assessHeReadiness <- function(
     }
   }
 
-  # Probe 5: Cost & Native DRG readiness
+  # Probe 5: Event-level Cost & Native DRG Readiness (denominator = recorded visits / stays)
   hasCostTbl <- "cost" %in% tblNames
   costVisitCov <- 0.0
-  paidCostCov <- 0.0
-  nativeDrgCov <- 0.0
+  paidCostCov <- if (nVo > 0L) 0.0 else NA_real_
+  nativeDrgCov <- if (nInpStays > 0L) 0.0 else NA_real_
   detectedDrgVocab <- "none"
   nCostRows <- 0L
 
@@ -554,7 +679,6 @@ assessHeReadiness <- function(
       paidVisitIds <- unique(visitCosts$cost_event_id[!is.na(paidVals) & paidVals > 0])
       paidCostCov <- length(paidVisitIds) / nVo
 
-      # Also allow domain-level positive costs (Condition/Drug/Procedure) if Visit cost rows aren't sole source
       if (paidCostCov == 0.0 && "total_paid" %in% colnames(costDf)) {
         if (any(!is.na(costDf$total_paid) & as.numeric(costDf$total_paid) > 0)) {
           paidCostCov <- min(1.0, sum(!is.na(costDf$total_paid) & as.numeric(costDf$total_paid) > 0) / max(nVo, 1L))
@@ -636,7 +760,7 @@ assessHeReadiness <- function(
     "es_sns"
   }
 
-  principalStrategy <- if (primaryDxCov >= minCoverageReview) {
+  principalStrategy <- if (!is.na(primaryDxCov) && primaryDxCov >= minCoverageReview) {
     "status"
   } else if (cohortHasCodelist) {
     "cohort_codelist"
@@ -644,9 +768,9 @@ assessHeReadiness <- function(
     "first"
   }
 
-  costStrategy <- if (paidCostCov >= minCoverageReview) {
+  costStrategy <- if (!is.na(paidCostCov) && paidCostCov >= minCoverageReview) {
     "native_cost"
-  } else if (nativeDrgCov >= minCoverageReview) {
+  } else if (!is.na(nativeDrgCov) && nativeDrgCov >= minCoverageReview) {
     "native_drg_tariff"
   } else if (grouperSystem %in% c("msdrg", "hrg4plus") && nInpStays > 0L) {
     "opendrg_tariff"
@@ -654,140 +778,167 @@ assessHeReadiness <- function(
     "unit_tariff"
   }
 
-  classifyStatus <- function(cov) {
-    if (is.na(cov)) return("Limited")
+  classifyEventCheck <- function(cov) {
+    if (is.na(cov)) return("Not Applicable")
     if (cov >= minCoverageReady) "Ready" else if (cov >= minCoverageReview) "Review" else "Limited"
   }
 
-  inpPersonShare <- if (nPersons > 0L) personsInp / nPersons else 0.0
-  outPersonShare <- if (nPersons > 0L) personsOut / nPersons else 0.0
-  pcPersonShare <- if (nPersons > 0L) personsPc / nPersons else 0.0
-  emPersonShare <- if (nPersons > 0L) personsEm / nPersons else 0.0
+  nativeCostOrDrgCov <- if (nVo > 0L) {
+    max(
+      if (is.na(paidCostCov)) 0.0 else paidCostCov,
+      if (is.na(nativeDrgCov)) 0.0 else nativeDrgCov
+    )
+  } else {
+    NA_real_
+  }
 
+  # Layer B: Strictly Conditional Event-Level Completeness & Validity Checks!
   checksTbl <- tibble::tibble(
     check_id = c(
-      "visit_records",
-      "observation_periods",
-      "primary_care_visits",
-      "outpatient_visits",
-      "inpatient_visits",
-      "emergency_visits",
+      "observation_period_validity",
+      "visit_concept_mapped",
       "provider_linked",
       "provider_specialty",
-      "cost_available"
+      "inpatient_los_plausible",
+      "inpatient_dx_linked",
+      "inpatient_structured_dx",
+      "inpatient_primary_dx",
+      "native_cost_or_drg"
     ),
     domain = c(
-      "Visits & Encounters",
       "Core Structure",
       "Visits & Encounters",
-      "Visits & Encounters",
+      "Provider Specialty",
+      "Provider Specialty",
       "Hospital Data",
-      "Visits & Encounters",
-      "Provider Specialty",
-      "Provider Specialty",
+      "Hospital Data",
+      "Hospital Data",
+      "Hospital Data",
       "Cost Readiness"
     ),
     check_label = c(
-      "Visit records available",
       "Valid observation periods",
-      "Primary care visits present",
-      "Outpatient visits present",
-      "Inpatient visits present",
-      "Emergency care visits present",
-      "Provider linked to visit",
+      "Mapped visit concepts (!= 0)",
+      "Provider linked to encounter",
       "Usable provider specialty",
-      "Cost information available"
+      sprintf("Plausible inpatient LOS (0-%dd)", maxPlausibleLos),
+      "Inpatient stays with >=1 diagnosis",
+      "Structured EHR inpatient diagnoses",
+      "Primary diagnosis flag populated",
+      "Native cost or DRG populated"
+    ),
+    denominator_unit = c(
+      "observation_periods",
+      "visits",
+      "encounters",
+      "encounters",
+      "inpatient_stays",
+      "inpatient_stays",
+      "inpatient_stays",
+      "inpatient_stays",
+      "visits_or_stays"
     ),
     why_it_matters = c(
-      "Required to capture healthcare resource use (HCRU)",
-      "Required to define baseline and follow-up time at risk",
-      "Needed for primary care resource use and PSSRU/consultation costing",
-      "Required for outpatient HCRU and specialty tariff analyses",
-      "Required for hospitalisation HCRU and DRG/HRG casemix costing",
-      "Required for emergency department HCRU and tariff analyses",
-      "Needed for provider- and specialty-stratified costing",
-      "Enables specialty-specific unit costs (standard or source)",
-      "Direct OMOP COST availability (otherwise fallback tariffs used)"
+      "Prevents negative time-at-risk from inverted start/end dates",
+      "Unmapped visits (concept_id = 0) undercount setting-specific HCRU",
+      "Required for provider- and role-stratified encounter costing",
+      "Enables specialty-specific unit tariffs (OMOP-standard or -source)",
+      "Unclosed multi-year hospital episodes distort per-diem LOS costing",
+      "Casemix groupers (MS-DRG / HRG4+) require stay-linked diagnoses",
+      "Standard billing groupers exclude free-text NLP (32858) mentions",
+      "Identifies true principal diagnosis without fallback heuristics",
+      "Direct COST / DRG availability (otherwise fallback tariffs used)"
     ),
     coverage = round(c(
-      visitAvailability,
       obsCoverage,
-      pcPersonShare,
-      outPersonShare,
-      inpPersonShare,
-      emPersonShare,
+      mappedVisitCov,
       providerLinkedCov,
       usableSpecialtyCov,
-      paidCostCov
+      losPlausibleCov,
+      dxLinkedCov,
+      structuredDxCov,
+      primaryDxCov,
+      nativeCostOrDrgCov
     ), 4),
     status = c(
-      classifyStatus(visitAvailability),
-      classifyStatus(obsCoverage),
-      classifyStatus(pcPersonShare),
-      classifyStatus(outPersonShare),
-      classifyStatus(inpPersonShare),
-      classifyStatus(emPersonShare),
-      classifyStatus(providerLinkedCov),
-      classifyStatus(usableSpecialtyCov),
-      classifyStatus(paidCostCov)
+      classifyEventCheck(obsCoverage),
+      classifyEventCheck(mappedVisitCov),
+      classifyEventCheck(providerLinkedCov),
+      classifyEventCheck(usableSpecialtyCov),
+      classifyEventCheck(losPlausibleCov),
+      classifyEventCheck(dxLinkedCov),
+      classifyEventCheck(structuredDxCov),
+      classifyEventCheck(primaryDxCov),
+      classifyEventCheck(nativeCostOrDrgCov)
     ),
     detail = c(
-      sprintf("%d / %d subjects with >=1 visit (grain: %s)", personsWithVisit, nPersons, encounterGrain),
-      sprintf("%d inverted date rows detected", nBadObs),
-      sprintf("%d primary care VO rows", nPcVo),
-      sprintf("%d outpatient VO rows", nOutVo),
-      sprintf("%d inpatient stays across %d subjects", nInpStays, personsInp),
-      sprintf("%d emergency VO rows", nEmVo),
-      sprintf("Path: %s", providerPath),
-      sprintf("Mode: %s (granularity ratio: %.2fx)", specialtyMode, granRatio),
-      sprintf("Strategy: %s (native DRG cov: %.1f%%)", costStrategy, 100 * nativeDrgCov)
+      sprintf("%d inverted date rows", nBadObs),
+      sprintf("%d / %d visits mapped (%d concept_id=0)", nMappedVo, nVo, nUnmappedVo),
+      sprintf("Grain: %s | Path: %s", encounterGrain, providerPath),
+      sprintf("Mode: %s (granularity: %.2fx)", specialtyMode, granRatio),
+      if (nInpStays > 0L) sprintf("%d / %d stays >%dd or unclosed (max LOS: %dd)", nOutlierLos, nInpStays, maxPlausibleLos, maxObservedLos) else "0 inpatient stays in scope",
+      if (nInpStays > 0L) sprintf("%d inpatient stays evaluated", nInpStays) else "0 inpatient stays in scope",
+      if (nInpStays > 0L) sprintf("%d NLP-only (32858) stays excluded by billing groupers", nNlpOnlyStays) else "0 inpatient stays in scope",
+      if (nInpStays > 0L) sprintf("Fallback principal strategy: %s", principalStrategy) else "0 inpatient stays in scope",
+      sprintf("Active route: %s (native DRG: %.1f%%)", costStrategy, 100 * ifelse(is.na(nativeDrgCov), 0, nativeDrgCov))
     )
   )
 
   hospitalOverview <- tibble::tibble(
     check = c(
-      "Inpatient visits present",
+      sprintf("Plausible closed LOS (0-%dd)", maxPlausibleLos),
       "Admission method / source",
       "Discharge method / mortality",
-      "Primary condition status",
+      "Any diagnosis linked to stay",
+      "Structured EHR diagnosis (!= 32858)",
+      "Primary condition status (32902)",
       "Secondary conditions (>=2 dx)",
-      "Inpatient procedures",
+      "Inpatient procedures linked",
       "Native DRG / HRG codes"
     ),
     coverage = round(c(
-      inpPersonShare,
+      losPlausibleCov,
       admitCov,
       dischargeCov,
+      dxLinkedCov,
+      structuredDxCov,
       primaryDxCov,
       secondaryDxCov,
       inpProcCov,
       nativeDrgCov
     ), 4),
     status = c(
-      classifyStatus(inpPersonShare),
-      classifyStatus(admitCov),
-      classifyStatus(dischargeCov),
-      classifyStatus(primaryDxCov),
-      classifyStatus(secondaryDxCov),
-      classifyStatus(inpProcCov),
-      classifyStatus(nativeDrgCov)
+      classifyEventCheck(losPlausibleCov),
+      classifyEventCheck(admitCov),
+      classifyEventCheck(dischargeCov),
+      classifyEventCheck(dxLinkedCov),
+      classifyEventCheck(structuredDxCov),
+      classifyEventCheck(primaryDxCov),
+      classifyEventCheck(secondaryDxCov),
+      classifyEventCheck(inpProcCov),
+      classifyEventCheck(nativeDrgCov)
     )
   )
 
-  heorViable <- nPersons > 0L && nVo > 0L
+  heorViable <- nPersons > 0L && nVo > 0L && nMappedVo > 0L
   overallStatus <- if (!heorViable) {
     "Blocked"
-  } else if (visitAvailability >= minCoverageReady &&
-    (paidCostCov >= minCoverageReady || grouperSystem != "none" || nativeDrgCov >= minCoverageReady)) {
+  } else if (!is.na(mappedVisitCov) && mappedVisitCov >= minCoverageReady &&
+    (!is.na(paidCostCov) && paidCostCov >= minCoverageReady ||
+      (!is.na(nativeDrgCov) && nativeDrgCov >= minCoverageReady) ||
+      (grouperSystem != "none" && !is.na(structuredDxCov) && structuredDxCov >= minCoverageReady))) {
     "Ready"
   } else {
     "Review"
   }
 
+  capturedSettings <- settingScopeTbl$care_setting[settingScopeTbl$captured_in_cdm]
+
   routing <- list(
     heor_viable = heorViable,
     overall_status = overallStatus,
-    block_reason = if (heorViable) NULL else "No subjects or healthcare visit records found in CDM.",
+    block_reason = if (heorViable) NULL else "No subjects or mapped healthcare visit records found in CDM.",
+    captured_settings = capturedSettings,
     jurisdiction = resolvedJurisdiction,
     encounter_grain = encounterGrain,
     inpatient_episodes = inpatientEpisodes,
@@ -800,6 +951,9 @@ assessHeReadiness <- function(
     principal_strategy = principalStrategy,
     cost_strategy = costStrategy,
     detected_drg_vocab = detectedDrgVocab,
+    unmapped_visit_share = if (nVo > 0L) round(nUnmappedVo / nVo, 4) else 0.0,
+    outlier_los_stays = nOutlierLos,
+    nlp_only_inpatient_stays = nNlpOnlyStays,
     bad_observation_periods = nBadObs
   )
 
@@ -810,6 +964,7 @@ assessHeReadiness <- function(
     n_inpatient_stays = nInpStays,
     overall_status = overallStatus,
     heor_viable = heorViable,
+    setting_scope = settingScopeTbl,
     checks = checksTbl,
     hospital_overview = hospitalOverview,
     visit_structure = visitStructureTbl,
@@ -828,8 +983,8 @@ assessHeReadiness <- function(
       cost_table_present = hasCostTbl,
       n_cost_rows = nCostRows,
       visit_cost_coverage = costVisitCov,
-      paid_cost_coverage = paidCostCov,
-      native_drg_coverage = nativeDrgCov,
+      paid_cost_coverage = if (is.na(paidCostCov)) 0.0 else paidCostCov,
+      native_drg_coverage = if (is.na(nativeDrgCov)) 0.0 else nativeDrgCov,
       detected_drg_vocabulary = detectedDrgVocab,
       recommended_strategy = costStrategy
     ),
@@ -901,12 +1056,23 @@ print.omopheor_readiness <- function(x, ...) {
     rp$jurisdiction, rp$encounter_grain, rp$specialty_mode,
     rp$grouper_system, rp$principal_strategy, rp$cost_strategy
   ))
+  if (!is.null(x$setting_scope) && nrow(x$setting_scope) > 0L) {
+    captured <- x$setting_scope$care_setting[x$setting_scope$captured_in_cdm]
+    absent <- x$setting_scope$care_setting[!x$setting_scope$captured_in_cdm]
+    cat(sprintf(
+      "Datasource Scope -> Captured: %s%s\n",
+      if (length(captured) > 0L) paste(captured, collapse = ", ") else "none",
+      if (length(absent) > 0L) sprintf(" | Absent: %s", paste(absent, collapse = ", ")) else ""
+    ))
+  }
+  cat("Event-Level Completeness & Validity Checks:\n")
   if (nrow(x$checks) > 0L) {
     for (i in seq_len(nrow(x$checks))) {
       r <- x$checks[i, ]
+      covStr <- if (is.na(r$coverage)) "  N/A " else sprintf("%5.1f%%", 100 * r$coverage)
       cat(sprintf(
-        "  [%s] %-30s %5.1f%%  (%s)\n",
-        r$status, r$check_label, 100 * r$coverage, r$detail
+        "  [%-14s] %-34s %s  (%s)\n",
+        r$status, r$check_label, covStr, r$detail
       ))
     }
   }

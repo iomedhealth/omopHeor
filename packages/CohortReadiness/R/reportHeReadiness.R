@@ -26,7 +26,7 @@ summariseHeReadiness <- function(readiness) {
     variable_level = as.character(checks$status),
     estimate_name = rep("percentage", n),
     estimate_type = rep("percentage", n),
-    estimate_value = sprintf("%.1f", 100 * checks$coverage),
+    estimate_value = ifelse(is.na(checks$coverage), NA_character_, sprintf("%.1f", 100 * checks$coverage)),
     additional_name = rep("detail", n),
     additional_level = as.character(checks$detail)
   )
@@ -48,26 +48,57 @@ summariseHeReadiness <- function(readiness) {
 #' @export
 summarise_he_readiness <- summariseHeReadiness
 
-#' Format HE Readiness Checks as a Publication or Dashboard Table
+#' Format HE Readiness Checks or Datasource Setting Scope as a Table
 #'
 #' @param readiness An `omopheor_readiness` object from [assessHeReadiness()].
 #' @param type Output format: `"gt"` (default if `gt` is installed) or `"tibble"`.
+#' @param section Which readiness layer to format: `"checks"` (default: graded
+#'   conditional event-level completeness checks) or `"scope"` (datasource care
+#'   setting capture and descriptive patient utilization footprint).
 #'
-#' @return A `gt_tbl` or `tibble` summarizing readiness coverage, traffic-light status,
-#'   and routing implications.
+#' @return A `gt_tbl` or `tibble` summarizing readiness diagnostics.
 #' @export
-tableHeReadiness <- function(readiness, type = c("gt", "tibble")) {
+tableHeReadiness <- function(
+  readiness,
+  type = c("gt", "tibble"),
+  section = c("checks", "scope")
+) {
   if (!inherits(readiness, "omopheor_readiness")) {
     cli::cli_abort("Argument 'readiness' must be an 'omopheor_readiness' object.")
   }
   type <- match.arg(type)
+  section <- match.arg(section)
+
+  if (section == "scope") {
+    scopeTbl <- readiness$setting_scope |>
+      dplyr::transmute(
+        `Care Setting` = .data$care_setting,
+        `Datasource Capture` = .data$scope_status,
+        `Recorded Events` = format(.data$n_events, big.mark = ","),
+        `Subjects With >=1 Event` = sprintf(
+          "%s (%.1f%%)",
+          format(.data$subjects_with_event, big.mark = ","),
+          .data$cohort_prevalence_pct
+        )
+      )
+    if (type == "tibble" || !requireNamespace("gt", quietly = TRUE)) {
+      return(scopeTbl)
+    }
+    return(
+      gt::gt(scopeTbl) |>
+        gt::tab_header(
+          title = sprintf("Datasource Care-Setting Scope: %s", readiness$cdm_name),
+          subtitle = "Descriptive setting capture & cohort utilization footprint (not penalized as missingness)"
+        )
+    )
+  }
 
   tbl <- readiness$checks |>
     dplyr::transmute(
       Domain = .data$domain,
       Check = .data$check_label,
-      `Why It Matters` = .data$why_it_matters,
-      Coverage = sprintf("%.1f%%", 100 * .data$coverage),
+      Denominator = .data$denominator_unit,
+      Coverage = ifelse(is.na(.data$coverage), "N/A", sprintf("%.1f%%", 100 * .data$coverage)),
       Status = .data$status,
       Diagnostic = .data$detail
     )
@@ -78,7 +109,7 @@ tableHeReadiness <- function(readiness, type = c("gt", "tibble")) {
 
   gt::gt(tbl, groupname_col = "Domain") |>
     gt::tab_header(
-      title = sprintf("Health Economic Readiness: %s", readiness$cdm_name),
+      title = sprintf("Event-Level HE Readiness Checks: %s", readiness$cdm_name),
       subtitle = sprintf(
         "Overall Status: %s | Cost Route: %s | Grouper: %s (%s)",
         readiness$overall_status,
@@ -93,11 +124,12 @@ tableHeReadiness <- function(readiness, type = c("gt", "tibble")) {
 #' @export
 table_he_readiness <- tableHeReadiness
 
-#' Plot Health Economic Readiness Traffic-Light Profile
+#' Plot Event-Level Health Economic Readiness Traffic-Light Profile
 #'
 #' @param readiness An `omopheor_readiness` object from [assessHeReadiness()].
 #'
-#' @return A `ggplot2::ggplot` object displaying coverage and status across HE checks.
+#' @return A `ggplot2::ggplot` object displaying event-level completeness and
+#'   status across HE readiness checks.
 #' @export
 plotHeReadiness <- function(readiness) {
   if (!inherits(readiness, "omopheor_readiness")) {
@@ -106,14 +138,15 @@ plotHeReadiness <- function(readiness) {
 
   df <- readiness$checks |>
     dplyr::mutate(
-      pct = 100 * .data$coverage,
+      pct = ifelse(is.na(.data$coverage), 0.0, 100 * .data$coverage),
       check_ordered = factor(.data$check_label, levels = rev(.data$check_label))
     )
 
   statusColors <- c(
     "Ready" = "#16a34a",
     "Review" = "#d97706",
-    "Limited" = "#dc2626"
+    "Limited" = "#dc2626",
+    "Not Applicable" = "#94a3b8"
   )
 
   ggplot2::ggplot(
@@ -124,14 +157,14 @@ plotHeReadiness <- function(readiness) {
     ggplot2::scale_fill_manual(values = statusColors, drop = FALSE) +
     ggplot2::scale_x_continuous(limits = c(0, 100)) +
     ggplot2::labs(
-      title = sprintf("HE Readiness Profile: %s (%s)", readiness$cdm_name, readiness$overall_status),
+      title = sprintf("Event-Level HE Readiness: %s (%s)", readiness$cdm_name, readiness$overall_status),
       subtitle = sprintf(
-        "Recommended Strategy: %s | Grain: %s | Specialty: %s",
+        "Route: %s | Grain: %s | Specialty: %s",
         readiness$routing_plan$cost_strategy,
         readiness$routing_plan$encounter_grain,
         readiness$routing_plan$specialty_mode
       ),
-      x = "Coverage (%)",
+      x = "Conditional Event Completeness (%)",
       y = NULL,
       fill = "Status"
     ) +

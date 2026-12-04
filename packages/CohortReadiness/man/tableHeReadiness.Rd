@@ -3,21 +3,32 @@
 \name{tableHeReadiness}
 \alias{tableHeReadiness}
 \alias{table_he_readiness}
-\title{Format HE Readiness Checks as a Publication or Dashboard Table}
+\title{Format HE Readiness Checks or Datasource Setting Scope as a Table}
 \usage{
-tableHeReadiness(readiness, type = c("gt", "tibble"))
+tableHeReadiness(
+  readiness,
+  type = c("gt", "tibble"),
+  section = c("checks", "scope")
+)
 
-table_he_readiness(readiness, type = c("gt", "tibble"))
+table_he_readiness(
+  readiness,
+  type = c("gt", "tibble"),
+  section = c("checks", "scope")
+)
 }
 \arguments{
 \item{readiness}{An \code{omopheor_readiness} object from \code{\link[=assessHeReadiness]{assessHeReadiness()}}.}
 
 \item{type}{Output format: \code{"gt"} (default if \code{gt} is installed) or \code{"tibble"}.}
+
+\item{section}{Which readiness layer to format: \code{"checks"} (default: graded
+conditional event-level completeness checks) or \code{"scope"} (datasource care
+setting capture and descriptive patient utilization footprint).}
 }
 \value{
-A \code{gt_tbl} or \code{tibble} summarizing readiness coverage, traffic-light status,
-and routing implications.
+A \code{gt_tbl} or \code{tibble} summarizing readiness diagnostics.
 }
 \description{
-Format HE Readiness Checks as a Publication or Dashboard Table
+Format HE Readiness Checks or Datasource Setting Scope as a Table
 }

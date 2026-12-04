@@ -1,4 +1,6 @@
-test_that("assessHeReadiness detects UK CPRD-HES visit_detail grain, OMOP-source specialty, and HRG4+ route", {
+test_that("assessHeReadiness separates datasource setting scope from event-level completeness", {
+  # Only 1 of 4 patients (25%) is hospitalized, yet that 1 inpatient stay is 100% complete!
+  # Under event-level checks, inpatient coding & LOS checks MUST be Ready (100%), NOT Limited (25%)!
   ukCdm <- list(
     person = tibble::tibble(
       person_id = 1:4,
@@ -40,12 +42,13 @@ test_that("assessHeReadiness detects UK CPRD-HES visit_detail grain, OMOP-source
       condition_concept_id = c(1001L, 1002L),
       condition_source_concept_id = c(1001L, 1002L),
       condition_status_concept_id = c(32902L, 32908L),
+      condition_type_concept_id = c(32817L, 32817L),
       condition_start_date = as.Date("2024-03-01")
     ),
     procedure_occurrence = tibble::tibble(
       procedure_occurrence_id = 1L,
       person_id = 1L,
-      visit_occurrence_id = 101L,
+      visit_occurrence_id = c(101L),
       procedure_concept_id = 2001L,
       procedure_source_concept_id = 2001L,
       procedure_date = as.Date("2024-03-01")
@@ -61,6 +64,20 @@ test_that("assessHeReadiness detects UK CPRD-HES visit_detail grain, OMOP-source
   res <- assessHeReadiness(ukCdm)
   expect_s3_class(res, "omopheor_readiness")
   expect_true(isHeReady(res))
+  expect_equal(res$overall_status, "Ready")
+
+  # Datasource scope records 25% inpatient prevalence descriptively without Red/Yellow grading
+  inpScope <- res$setting_scope[res$setting_scope$care_setting == "Inpatient Hospitalisation", ]
+  expect_equal(inpScope$scope_status, "Captured")
+  expect_equal(inpScope$cohort_prevalence_pct, 25.0)
+
+  # Meanwhile event-level inpatient checks evaluate the 1 recorded stay -> 100% Ready!
+  losChk <- res$checks[res$checks$check_id == "inpatient_los_plausible", ]
+  structChk <- res$checks[res$checks$check_id == "inpatient_structured_dx", ]
+  expect_equal(losChk$coverage, 1.0)
+  expect_equal(losChk$status, "Ready")
+  expect_equal(structChk$coverage, 1.0)
+  expect_equal(structChk$status, "Ready")
 
   rp <- routingPlan(res)
   expect_equal(rp$jurisdiction, "uk_nhs")
@@ -76,12 +93,61 @@ test_that("assessHeReadiness detects UK CPRD-HES visit_detail grain, OMOP-source
   sr <- summariseHeReadiness(res)
   expect_s3_class(sr, "summarised_result")
 
-  tbl <- tableHeReadiness(res, type = "tibble")
-  expect_true(is.data.frame(tbl))
-  expect_equal(nrow(tbl), 9L)
+  tblChecks <- tableHeReadiness(res, type = "tibble", section = "checks")
+  tblScope <- tableHeReadiness(res, type = "tibble", section = "scope")
+  expect_equal(nrow(tblChecks), 9L)
+  expect_equal(nrow(tblScope), 6L)
 
   p <- plotHeReadiness(res)
   expect_s3_class(p, "ggplot")
+})
+
+test_that("assessHeReadiness flags unmapped visit_concept_id=0, unclosed LOS, NLP-only stays, and Not Applicable outpatient-only cohorts", {
+  # Outpatient-only cohort (0 inpatient stays) -> inpatient checks are 'Not Applicable', NOT 'Limited'
+  outOnlyCdm <- list(
+    person = tibble::tibble(person_id = 1:2, gender_concept_id = 8507L, year_of_birth = 1970L),
+    visit_occurrence = tibble::tibble(
+      visit_occurrence_id = c(1L, 2L),
+      person_id = c(1L, 2L),
+      visit_concept_id = c(9202L, 0L), # 50% unmapped visit_concept_id = 0!
+      visit_start_date = as.Date(c("2024-01-10", "2024-01-15")),
+      visit_end_date = as.Date(c("2024-01-10", "2024-01-15"))
+    )
+  )
+  resOut <- assessHeReadiness(outOnlyCdm)
+  expect_equal(resOut$routing_plan$unmapped_visit_share, 0.5)
+  mapChk <- resOut$checks[resOut$checks$check_id == "visit_concept_mapped", ]
+  expect_equal(mapChk$coverage, 0.5)
+  expect_equal(mapChk$status, "Review")
+
+  inpChk <- resOut$checks[resOut$checks$check_id == "inpatient_los_plausible", ]
+  expect_true(is.na(inpChk$coverage))
+  expect_equal(inpChk$status, "Not Applicable")
+
+  # Hospital CDM with unclosed 500-day stay and NLP-only (32858) diagnosis
+  nlpHospCdm <- list(
+    person = tibble::tibble(person_id = 1L, gender_concept_id = 8507L, year_of_birth = 1965L),
+    visit_occurrence = tibble::tibble(
+      visit_occurrence_id = 10L,
+      person_id = 1L,
+      visit_concept_id = 9201L,
+      visit_start_date = as.Date("2022-01-01"),
+      visit_end_date = as.Date("2023-06-01") # > 500 days unclosed stay!
+    ),
+    condition_occurrence = tibble::tibble(
+      condition_occurrence_id = 1L,
+      person_id = 1L,
+      visit_occurrence_id = 10L,
+      condition_concept_id = 443396L,
+      condition_type_concept_id = 32858L, # NLP-only!
+      condition_start_date = as.Date("2022-01-01")
+    )
+  )
+  resNlp <- assessHeReadiness(nlpHospCdm)
+  expect_equal(resNlp$routing_plan$outlier_los_stays, 1L)
+  expect_equal(resNlp$routing_plan$nlp_only_inpatient_stays, 1L)
+  expect_equal(resNlp$checks$coverage[resNlp$checks$check_id == "inpatient_dx_linked"], 1.0)
+  expect_equal(resNlp$checks$coverage[resNlp$checks$check_id == "inpatient_structured_dx"], 0.0)
 })
 
 test_that("assessHeReadiness detects Spanish APR-GRD native casemix and blocked CDMs", {

@@ -10,6 +10,7 @@ assessHeReadiness(
   cohort = NULL,
   studyRange = NULL,
   jurisdiction = c("auto", "uk_nhs", "es_sns", "us_cms"),
+  maxPlausibleLos = 90L,
   minCoverageReady = 0.8,
   minCoverageReview = 0.5
 )
@@ -19,6 +20,7 @@ assess_he_readiness(
   cohort = NULL,
   studyRange = NULL,
   jurisdiction = c("auto", "uk_nhs", "es_sns", "us_cms"),
+  maxPlausibleLos = 90L,
   minCoverageReady = 0.8,
   minCoverageReview = 0.5
 )
@@ -28,7 +30,7 @@ assess_he_readiness(
 is resolved automatically), or a named list of OMOP tables.}
 
 \item{cohort}{Optional cohort table name in \code{cdm} or \code{cohort_table} object to
-scope readiness checks to a target study population. Default: \code{NULL} (all subjects).}
+scope readiness checks to a target study population. Default: \code{NULL}.}
 
 \item{studyRange}{Optional Date vector of length 2 (\code{c(startDate, endDate)})
 restricting visits evaluated. Default: \code{NULL}.}
@@ -36,23 +38,34 @@ restricting visits evaluated. Default: \code{NULL}.}
 \item{jurisdiction}{Optional target jurisdiction hint: \code{"auto"}, \code{"uk_nhs"},
 \code{"es_sns"}, or \code{"us_cms"}. Default: \code{"auto"}.}
 
-\item{minCoverageReady}{Numeric proportion in \verb{(0, 1]} above which a check is
-classified as \code{"Ready"}. Default: \code{0.80}.}
+\item{maxPlausibleLos}{Integer maximum acute inpatient length of stay (days)
+before an episode is flagged as potentially unclosed/outlier. Default: \code{90L}.}
 
-\item{minCoverageReview}{Numeric proportion in \verb{(0, 1]} above which a check is
-classified as \code{"Review"} (below is \code{"Limited"}). Default: \code{0.50}.}
+\item{minCoverageReady}{Numeric proportion in \verb{(0, 1]} above which an
+event-level completeness check is classified as \code{"Ready"}. Default: \code{0.80}.}
+
+\item{minCoverageReview}{Numeric proportion in \verb{(0, 1]} above which an
+event-level completeness check is classified as \code{"Review"}. Default: \code{0.50}.}
 }
 \value{
 An S3 object of class \code{c("omopheor_readiness", "hermes_readiness", "list")}
-containing \code{overall_status}, \code{heor_viable}, \code{checks}, \code{hospital_overview},
-\code{visit_structure}, \code{specialty_summary}, \code{specialty_matrix}, \code{cost_summary},
-and \code{routing_plan}.
+containing \code{overall_status}, \code{heor_viable}, \code{setting_scope}, \code{checks},
+\code{hospital_overview}, \code{visit_structure}, \code{specialty_summary},
+\code{specialty_matrix}, \code{cost_summary}, and \code{routing_plan}.
 }
 \description{
-Evaluates whether an OMOP Common Data Model (CDM) database has the structural,
-clinical, specialty, casemix, and financial completeness required to support
-Health Economics and Outcomes Research (HEOR). Produces traffic-light readiness
-checks (\code{"Ready"}, \code{"Review"}, \code{"Limited"}) and an automated \code{routing_plan}
-consumed by downstream casemix grouping (\code{opendrg}), tariff imputation
-(\code{CohortCosts}), and CEA modeling (\code{CohortEconomics}).
+Evaluates whether an OMOP Common Data Model (CDM) database can support Health
+Economics and Outcomes Research (HEOR) by cleanly separating two concepts:
+\enumerate{
+\item \strong{Datasource Setting Scope (\code{setting_scope})}: Which care settings exist
+in the CDM (\code{Captured} vs. \verb{Not Captured}) alongside descriptive patient
+utilization prevalence (never penalized as missing data, since zero
+utilization is a valid clinical state).
+\item \strong{Conditional Event-Level Completeness (\code{checks})}: Graded \code{"Ready"},
+\code{"Review"}, \code{"Limited"}, or \code{"Not Applicable"} strictly using \strong{recorded
+events} as denominators (e.g., mapped \code{visit_concept_id != 0} among
+visits, plausible closed LOS \verb{<= maxPlausibleLos} among inpatient stays,
+structured EHR vs. NLP \code{32858} coding among stays, provider/specialty
+completeness among encounters, and native cost/DRG coverage among visits).
+}
 }

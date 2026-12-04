@@ -3,7 +3,7 @@
 \name{plotHeReadiness}
 \alias{plotHeReadiness}
 \alias{plot_he_readiness}
-\title{Plot Health Economic Readiness Traffic-Light Profile}
+\title{Plot Event-Level Health Economic Readiness Traffic-Light Profile}
 \usage{
 plotHeReadiness(readiness)
 
@@ -13,8 +13,9 @@ plot_he_readiness(readiness)
 \item{readiness}{An \code{omopheor_readiness} object from \code{\link[=assessHeReadiness]{assessHeReadiness()}}.}
 }
 \value{
-A \code{ggplot2::ggplot} object displaying coverage and status across HE checks.
+A \code{ggplot2::ggplot} object displaying event-level completeness and
+status across HE readiness checks.
 }
 \description{
-Plot Health Economic Readiness Traffic-Light Profile
+Plot Event-Level Health Economic Readiness Traffic-Light Profile
 }
