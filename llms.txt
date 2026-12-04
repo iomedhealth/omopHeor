@@ -270,8 +270,8 @@ Functions for defining, initializing, and building care episodes.
   CohortEconomics)
 - [`runHospitalHeor()`](https://rdrr.io/pkg/CohortEconomics/man/runHospitalHeor.html)
   [`run_hospital_heor()`](https://rdrr.io/pkg/CohortEconomics/man/runHospitalHeor.html)
-  : Run End-to-End Hospital HEOR Pipeline with Automated Readiness, DRG
-  Grouping, and Tariff Fallback (from CohortEconomics)
+  : Run End-to-End Hospital HEOR Pipeline with Match-First Scoping,
+  Readiness, DRG Grouping, and Tariff Fallback (from CohortEconomics)
 - [`compute_hospitalization_cohorts()`](https://rdrr.io/pkg/CohortUtilisation/man/compute_hospitalization_cohorts.html)
   [`computeHospitalizationCohorts()`](https://rdrr.io/pkg/CohortUtilisation/man/compute_hospitalization_cohorts.html)
   : Generate Hospitalization and Readmission Cohorts (Stage 1 & 2) (from

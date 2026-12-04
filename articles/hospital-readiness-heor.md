@@ -167,15 +167,15 @@ table_summary(cea_apr)
 #> Analysis for willingness to pay parameter k = 25000
 #> 
 #>                Expected net benefit
-#> intervention 1              -114885
-#> intervention 2              -114882
+#> intervention 1              -110896
+#> intervention 2              -110893
 #> 
 #>                                      EIB CEAC   ICER
-#> intervention 1 vs intervention 2 -2.9588    0 878669
+#> intervention 1 vs intervention 2 -2.9588 0.02 878669
 #> 
 #> Optimal intervention (max expected net benefit) for k = 25000: intervention 2
-#>                         
-#> EVPI -0.0000000000052412
+#>                      
+#> EVPI 0.00000000003143
 ```
 
 When `opendrg` is installed (`pak::pkg_install("iomedhealth/opendrg")`),
