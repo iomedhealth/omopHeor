@@ -3,7 +3,7 @@
 \name{runHospitalHeor}
 \alias{runHospitalHeor}
 \alias{run_hospital_heor}
-\title{Run End-to-End Hospital HEOR Pipeline with Automated Readiness, DRG Grouping, and Tariff Fallback}
+\title{Run End-to-End Hospital HEOR Pipeline with Match-First Scoping, Readiness, DRG Grouping, and Tariff Fallback}
 \usage{
 runHospitalHeor(
   cdm,
@@ -19,6 +19,9 @@ runHospitalHeor(
   baselineWindow = c(-365, -1),
   followupWindow = c(0, 365),
   caliper = 0.25,
+  ratio = 1L,
+  propagateIndexDate = FALSE,
+  matchedCohortName = "matched_study_arms",
   timeHorizon = 5,
   discountRate = 0.03,
   nSamples = 100,
@@ -39,6 +42,9 @@ run_hospital_heor(
   baselineWindow = c(-365, -1),
   followupWindow = c(0, 365),
   caliper = 0.25,
+  ratio = 1L,
+  propagateIndexDate = FALSE,
+  matchedCohortName = "matched_study_arms",
   timeHorizon = 5,
   discountRate = 0.03,
   nSamples = 100,
@@ -68,14 +74,23 @@ when a CDM fails the readiness gate; if \code{FALSE}, returns the \code{omopheor
 \code{"impute_specialty_los"}, \code{"exclude_from_cost"}, or \code{"zero"}.
 Default: \code{"impute_specialty_los"}.}
 
-\item{includeBaseline}{Logical; whether to compute Stage 2 \code{summarise_baseline()}
-(requires \code{CohortCharacteristics} and \code{PatientProfiles}). Default: \code{FALSE}.}
+\item{includeBaseline}{Logical; whether to compute Stage 2 \code{summarise_baseline()}. Default: \code{FALSE}.}
 
 \item{baselineWindow}{Numeric vector of length 2 for baseline window. Default: \code{c(-365, -1)}.}
 
 \item{followupWindow}{Numeric vector of length 2 for follow-up window. Default: \code{c(0, 365)}.}
 
 \item{caliper}{Propensity score matching caliper width. Default: \code{0.25}.}
+
+\item{ratio}{Integer >= 1 specifying \code{1:ratio} PS matching from the larger pool
+to each subject in the smaller arm. Default: \code{1L}.}
+
+\item{propagateIndexDate}{Logical; if \code{TRUE}, propagates each anchor subject's
+\code{cohort_start_date} onto matched partner(s) at risk. Default: \code{FALSE}.}
+
+\item{matchedCohortName}{Name of the combined matched two-arm \code{cohort_table}
+materialized in \code{cdm} for downstream \code{addVisits()} / \code{addCosts()} reporting.
+Default: \code{"matched_study_arms"}.}
 
 \item{timeHorizon}{Economic simulation horizon in years. Default: \code{5}.}
 
@@ -86,23 +101,28 @@ Default: \code{"impute_specialty_los"}.}
 \item{customTariffs}{Optional custom casemix tariff table (\code{code_std}, \code{unit_cost}).}
 }
 \value{
-An \code{omopheor_cea} (\code{hermes_cea}) S3 object enriched with \code{readiness}
-and \code{cost_provenance} metadata (or an \code{omopheor_readiness} object if blocked
-and \code{stopOnBlocked = FALSE}).
+An \code{omopheor_cea} (\code{hermes_cea}) S3 object enriched with \code{cdm} (containing
+\code{cdm[[matchedCohortName]]}), \code{readiness}, \code{cost_provenance}, \code{state_costs},
+and \code{patient_costs}.
 }
 \description{
-Executes the complete adaptive hospital HEOR pipeline on an OMOP CDM:
+Executes the complete adaptive hospital HEOR pipeline on an OMOP CDM without
+requiring random pre-sampling of large comparator cohorts:
 \enumerate{
-\item \strong{Readiness Gate}: Calls \code{CohortReadiness::assessHeReadiness()} to evaluate
-encounter grain (\code{visit_occurrence} vs \code{visit_detail}), provider specialty
-granularity (\code{OMOP-standard} vs \code{OMOP-source}), casemix coding, and cost coverage.
-\item \strong{Viability Check}: Verifies \code{CohortReadiness::isHeReady()}; aborts cleanly
+\item \strong{Stage 1 & 3 (Match First across Full Cohorts)}: Initializes the study and
+runs propensity score matching (\code{fit_ps()} -> \code{adjust_ps(ratio, propagateIndexDate)})
+across 100\% of \code{targetCohort} and \code{comparatorCohort}, materializing an OMOP
+\code{cohort_table} (\code{matchedCohortName}) in \code{cdm}.
+\item \strong{Gate 0 (HE Readiness on Matched Population)}: Calls
+\code{CohortReadiness::assessHeReadiness()} on the matched cohort; aborts cleanly
 (or returns the readiness diagnostic when \code{stopOnBlocked = FALSE}) if blocked.
-\item \strong{Casemix & Tariff Materialization}: Calls \code{CohortCosts::prepareHospitalCosts()}
-to preserve native costs if present, map pre-existing DRGs/APR-GRDs/HRGs to
-tariffs, or dynamically compute \code{MS-DRG} / \verb{HRG4+} via \code{opendrg} and apply
-bundled reference unit costs (\code{es_sns}, \code{uk_nhs}, or \code{us_cms}).
-\item \strong{6-Stage HEOR Execution}: Runs \code{init()} -> \code{extract_hcru()} -> \code{fit_ps()} ->
-\code{adjust_ps()} -> \code{compile_trajectories()} -> \code{simulate_economics()} -> \code{run_cea()}.
+\item \strong{Casemix & Tariff Materialization (Scoped to Matched Subjects)}: Calls
+\code{CohortCosts::prepareHospitalCosts()} strictly on the matched subjects — reusing
+native costs if present, mapping pre-existing DRGs/APR-GRDs/HRGs, or dynamically
+computing \code{MS-DRG} / \verb{HRG4+} via \code{opendrg} and applying bundled reference tariffs.
+\item \strong{Stage 2, 4, 5 & 6 Execution}: Extracts HCRU and state costs on the matched
+arms (\code{extract_hcru()}), compiles Markov transition matrices (\code{compile_trajectories()}),
+runs Probabilistic Sensitivity Analysis (\code{simulate_economics()}), and computes
+Bayesian CEA (\code{run_cea()}).
 }
 }

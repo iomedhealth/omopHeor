@@ -4,13 +4,21 @@
 \alias{adjust_ps}
 \title{Adjust Propensity Scores (Stage 3: Causal Adjustment)}
 \usage{
-adjust_ps(ps_obj, caliper = 0.2, ...)
+adjust_ps(ps_obj, caliper = 0.2, ratio = 1L, propagateIndexDate = FALSE, ...)
 }
 \arguments{
 \item{ps_obj}{An \code{omopheor_ps} (\code{hermes_ps}) object returned by \code{fit_ps()}.}
 
 \item{caliper}{A numeric value specifying the maximum allowed distance between matched
 propensity scores. Default is 0.2.}
+
+\item{ratio}{Integer >= 1 specifying \code{1:ratio} nearest-neighbor matching from the
+larger arm to each subject in the smaller arm without replacement. Default is \code{1L}.}
+
+\item{propagateIndexDate}{Logical; if \code{TRUE}, propagates each anchor subject's
+\code{cohort_start_date} onto its matched partner(s) (requiring the propagated index
+date to fall on or before \code{cohort_end_date}), supporting time-dependent incident
+exposure designs (e.g. Herpes Zoster onset in oncology cohorts). Default is \code{FALSE}.}
 
 \item{...}{Additional arguments passed to the matching function.}
 }
