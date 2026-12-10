@@ -6,12 +6,13 @@ Real-world hospital databases mapped to the **OMOP Common Data Model
 (CDM)** across Europe and the United Kingdom rarely populate the
 financial `COST` table or pre-computed Diagnosis Related Groups (DRGs).
 
-By combining **`CohortReadiness`**, **`opendrg`**, **`CohortCosts`**,
-and **`CohortEconomics`** under **`omopHeor`**, you can point the
-pipeline at any hospital `cdm_reference` and automatically:
+By combining **`HealthEconomicReadiness`**, **`opendrg`**,
+**`CohortCosts`**, and **`CohortEconomics`** under **`omopHeor`**, you
+can point the pipeline at any hospital `cdm_reference` and
+automatically:
 
 1.  **Check Health Economic Readiness
-    ([`assessHeReadiness()`](https://rdrr.io/pkg/CohortReadiness/man/assessHeReadiness.html))**:
+    ([`assessHeReadiness()`](https://rdrr.io/pkg/HealthEconomicReadiness/man/assessHeReadiness.html))**:
     Probe encounter grain (`visit_occurrence` vs `visit_detail`),
     provider specialty completeness and granularity (`OMOP-standard` vs
     `OMOP-source`), diagnosis/procedure vocabularies

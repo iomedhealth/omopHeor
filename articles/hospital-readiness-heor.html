@@ -79,7 +79,7 @@
 Model (CDM)</strong> across Europe and the United Kingdom rarely
 populate the financial <code>COST</code> table or pre-computed Diagnosis
 Related Groups (DRGs).</p>
-<p>By combining <strong><code>CohortReadiness</code></strong>,
+<p>By combining <strong><code>HealthEconomicReadiness</code></strong>,
 <strong><code>opendrg</code></strong>,
 <strong><code>CohortCosts</code></strong>, and
 <strong><code>CohortEconomics</code></strong> under
@@ -88,7 +88,7 @@ any hospital <code>cdm_reference</code> and automatically:</p>
 <ol style="list-style-type: decimal">
 <li>
 <strong>Check Health Economic Readiness
-(<code><a href="https://rdrr.io/pkg/CohortReadiness/man/assessHeReadiness.html" class="external-link">assessHeReadiness()</a></code>)</strong>: Probe encounter grain
+(<code><a href="https://rdrr.io/pkg/HealthEconomicReadiness/man/assessHeReadiness.html" class="external-link">assessHeReadiness()</a></code>)</strong>: Probe encounter grain
 (<code>visit_occurrence</code> vs <code>visit_detail</code>), provider
 specialty completeness and granularity (<code>OMOP-standard</code> vs
 <code>OMOP-source</code>), diagnosis/procedure vocabularies
@@ -126,7 +126,7 @@ Analysis (PSA), and Bayesian CEA (<code>BCEA</code>).</li>
 <span><span class="co"># Synthetic Spanish hospital with APR-GRD casemix codes but 0 EUR in total_paid</span></span>
 <span><span class="va">cdm_apr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mockHospitalCdm.html">mockHospitalCdm</a></span><span class="op">(</span><span class="st">"es_aprgrd"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">readiness</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/CohortReadiness/man/assessHeReadiness.html" class="external-link">assessHeReadiness</a></span><span class="op">(</span><span class="va">cdm_apr</span><span class="op">)</span></span>
+<span><span class="va">readiness</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/HealthEconomicReadiness/man/assessHeReadiness.html" class="external-link">assessHeReadiness</a></span><span class="op">(</span><span class="va">cdm_apr</span><span class="op">)</span></span>
 <span><span class="va">readiness</span></span>
 <span><span class="co">#&gt; &lt;omopHeor HE Readiness&gt; CDM: hospital_es_aprgrd | Status: Ready | Viable: TRUE</span></span>
 <span><span class="co">#&gt; Routing -&gt; Jurisdiction: es_sns | Grain: visit_occurrence | Specialty: omop_standard | Grouper: none (first) | Cost: native_drg_tariff</span></span>
@@ -143,7 +143,7 @@ Analysis (PSA), and Bayesian CEA (<code>BCEA</code>).</li>
 <span><span class="co">#&gt;   [Ready         ] Native cost or DRG populated       100.0%  (Active route: native_drg_tariff (native DRG: 100.0%))</span></span>
 <span></span>
 <span><span class="co"># Render readiness summary as a tibble</span></span>
-<span><span class="fu"><a href="https://rdrr.io/pkg/CohortReadiness/man/tableHeReadiness.html" class="external-link">tableHeReadiness</a></span><span class="op">(</span><span class="va">readiness</span>, type <span class="op">=</span> <span class="st">"tibble"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/HealthEconomicReadiness/man/tableHeReadiness.html" class="external-link">tableHeReadiness</a></span><span class="op">(</span><span class="va">readiness</span>, type <span class="op">=</span> <span class="st">"tibble"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 9 × 6</span></span></span>
 <span><span class="co">#&gt;   Domain              Check               Denominator Coverage Status Diagnostic</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>               <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>               <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span></span>
@@ -161,8 +161,8 @@ gate blocks execution before invalid economic estimates can be
 produced:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cdm_bad</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mockHospitalCdm.html">mockHospitalCdm</a></span><span class="op">(</span><span class="st">"unready"</span><span class="op">)</span></span>
-<span><span class="va">bad_check</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/CohortReadiness/man/assessHeReadiness.html" class="external-link">assessHeReadiness</a></span><span class="op">(</span><span class="va">cdm_bad</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/pkg/CohortReadiness/man/isHeReady.html" class="external-link">isHeReady</a></span><span class="op">(</span><span class="va">bad_check</span><span class="op">)</span></span>
+<span><span class="va">bad_check</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/HealthEconomicReadiness/man/assessHeReadiness.html" class="external-link">assessHeReadiness</a></span><span class="op">(</span><span class="va">cdm_bad</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/HealthEconomicReadiness/man/isHeReady.html" class="external-link">isHeReady</a></span><span class="op">(</span><span class="va">bad_check</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] FALSE</span></span></code></pre></div>
 <hr>
 </div>

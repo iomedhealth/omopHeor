@@ -19,7 +19,7 @@ Model (CDM)**.
 - **OMOP CDM Native**: Connects directly to OMOP CDM databases via
   `CDMConnector` and `omopgenerics`.
 - **Modular Monorepo Architecture**: Decouples HE feasibility
-  diagnostics (`CohortReadiness`), lightweight HCRU extraction
+  diagnostics (`HealthEconomicReadiness`), lightweight HCRU extraction
   (`CohortUtilisation`), direct & casemix costing (`CohortCosts`), and
   HEOR modeling (`CohortEconomics`) under a unified metapackage
   (`omopHeor`).
@@ -59,7 +59,7 @@ Model (CDM)**.
 pak::pkg_install("iomedhealth/omopHeor")
 
 # Or install individual standalone domain packages
-pak::pkg_install("iomedhealth/omopHeor/packages/CohortReadiness")
+pak::pkg_install("iomedhealth/omopHeor/packages/HealthEconomicReadiness")
 pak::pkg_install("iomedhealth/omopHeor/packages/CohortUtilisation")
 pak::pkg_install("iomedhealth/omopHeor/packages/CohortCosts")
 pak::pkg_install("iomedhealth/omopHeor/packages/CohortEconomics")

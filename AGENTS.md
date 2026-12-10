@@ -90,13 +90,13 @@ strictly verify the following conformance checks:
       `test_check("omopHeor")`. Never use variants that fail on
       case-sensitive Linux CI runners.
 2.  **Local Monorepo Subpackage Resolution**:
-    - Subpackages (`CohortUtilisation`, `CohortCosts`,
-      `CohortEconomics`) must be installed and documented locally before
-      building the root metapackage:
+    - Subpackages (`HealthEconomicReadiness`, `CohortUtilisation`,
+      `CohortCosts`, `CohortEconomics`) must be installed and documented
+      locally before building the root metapackage:
 
       ``` r
 
-      pak::pkg_install(c("local::packages/CohortUtilisation", "local::packages/CohortCosts", "local::packages/CohortEconomics"))
+      pak::pkg_install(c("local::packages/HealthEconomicReadiness", "local::packages/CohortUtilisation", "local::packages/CohortCosts", "local::packages/CohortEconomics"))
       ```
 
     - In GitHub Actions workflows (`.github/workflows/`), always pass
@@ -123,18 +123,18 @@ strictly verify the following conformance checks:
 5.  **Clean `R CMD check`**:
     - Ensure
       `rcmdcheck::rcmdcheck(args = c("--no-manual", "--as-cran"), error_on = "warning")`
-      passes with 0 errors and 0 warnings on all 3 subpackages and root.
+      passes with 0 errors and 0 warnings on all 4 subpackages and root.
 
 ------------------------------------------------------------------------
 
 ## 4. Release & Version Management
 
 - **Monorepo Version Synchronization Rule**:
-  - The root metapackage `omopHeor` and all 3 subpackages
-    (`CohortUtilisation`, `CohortCosts`, `CohortEconomics`) must
-    strictly maintain synchronized semantic versioning across all
-    `DESCRIPTION` files and internal dependency bounds
-    (`CohortUtilisation (>= X.Y.Z)`).
+  - The root metapackage `omopHeor` and all 4 subpackages
+    (`HealthEconomicReadiness`, `CohortUtilisation`, `CohortCosts`,
+    `CohortEconomics`) must strictly maintain synchronized semantic
+    versioning across all `DESCRIPTION` files and internal dependency
+    bounds (`CohortUtilisation (>= X.Y.Z)`).
 - **Automated Version Bumping**:
   - Agents must use `extras/bumpVersion.R` to bump versions:
 

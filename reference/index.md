@@ -5,37 +5,37 @@
 Feasibility probes, encounter grain detection, and automated HEOR
 routing.
 
-- [`assessHeReadiness()`](https://rdrr.io/pkg/CohortReadiness/man/assessHeReadiness.html)
-  [`assess_he_readiness()`](https://rdrr.io/pkg/CohortReadiness/man/assessHeReadiness.html)
+- [`assessHeReadiness()`](https://rdrr.io/pkg/HealthEconomicReadiness/man/assessHeReadiness.html)
+  [`assess_he_readiness()`](https://rdrr.io/pkg/HealthEconomicReadiness/man/assessHeReadiness.html)
   : Assess Health Economic Data Readiness of an OMOP CDM (from
-  CohortReadiness)
+  HealthEconomicReadiness)
 
-- [`isHeReady()`](https://rdrr.io/pkg/CohortReadiness/man/isHeReady.html)
-  [`is_he_ready()`](https://rdrr.io/pkg/CohortReadiness/man/isHeReady.html)
+- [`isHeReady()`](https://rdrr.io/pkg/HealthEconomicReadiness/man/isHeReady.html)
+  [`is_he_ready()`](https://rdrr.io/pkg/HealthEconomicReadiness/man/isHeReady.html)
   : Check Whether an OMOP CDM Passes the HEOR Readiness Gate (from
-  CohortReadiness)
+  HealthEconomicReadiness)
 
-- [`routingPlan()`](https://rdrr.io/pkg/CohortReadiness/man/routingPlan.html)
-  [`routing_plan()`](https://rdrr.io/pkg/CohortReadiness/man/routingPlan.html)
+- [`routingPlan()`](https://rdrr.io/pkg/HealthEconomicReadiness/man/routingPlan.html)
+  [`routing_plan()`](https://rdrr.io/pkg/HealthEconomicReadiness/man/routingPlan.html)
   : Extract Automated HEOR Routing Plan from a Readiness Assessment
-  (from CohortReadiness)
+  (from HealthEconomicReadiness)
 
-- [`summariseHeReadiness()`](https://rdrr.io/pkg/CohortReadiness/man/summariseHeReadiness.html)
-  [`summarise_he_readiness()`](https://rdrr.io/pkg/CohortReadiness/man/summariseHeReadiness.html)
+- [`summariseHeReadiness()`](https://rdrr.io/pkg/HealthEconomicReadiness/man/summariseHeReadiness.html)
+  [`summarise_he_readiness()`](https://rdrr.io/pkg/HealthEconomicReadiness/man/summariseHeReadiness.html)
   :
 
   Convert an HE Readiness Object to a Standardised `summarised_result`
-  (from CohortReadiness)
+  (from HealthEconomicReadiness)
 
-- [`tableHeReadiness()`](https://rdrr.io/pkg/CohortReadiness/man/tableHeReadiness.html)
-  [`table_he_readiness()`](https://rdrr.io/pkg/CohortReadiness/man/tableHeReadiness.html)
+- [`tableHeReadiness()`](https://rdrr.io/pkg/HealthEconomicReadiness/man/tableHeReadiness.html)
+  [`table_he_readiness()`](https://rdrr.io/pkg/HealthEconomicReadiness/man/tableHeReadiness.html)
   : Format HE Readiness Checks or Datasource Setting Scope as a Table
-  (from CohortReadiness)
+  (from HealthEconomicReadiness)
 
-- [`plotHeReadiness()`](https://rdrr.io/pkg/CohortReadiness/man/plotHeReadiness.html)
-  [`plot_he_readiness()`](https://rdrr.io/pkg/CohortReadiness/man/plotHeReadiness.html)
+- [`plotHeReadiness()`](https://rdrr.io/pkg/HealthEconomicReadiness/man/plotHeReadiness.html)
+  [`plot_he_readiness()`](https://rdrr.io/pkg/HealthEconomicReadiness/man/plotHeReadiness.html)
   : Plot Event-Level Health Economic Readiness Traffic-Light Profile
-  (from CohortReadiness)
+  (from HealthEconomicReadiness)
 
 ## Stage 1: Cohort Generation
 

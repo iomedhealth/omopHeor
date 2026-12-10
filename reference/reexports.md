@@ -40,21 +40,6 @@ to see their documentation.
   [`summarise_baseline()`](https://rdrr.io/pkg/CohortEconomics/man/summarise_baseline.html),
   [`table_summary()`](https://rdrr.io/pkg/CohortEconomics/man/table_summary.html)
 
-- CohortReadiness:
-
-  [`assess_he_readiness()`](https://rdrr.io/pkg/CohortReadiness/man/assessHeReadiness.html),
-  [`assessHeReadiness()`](https://rdrr.io/pkg/CohortReadiness/man/assessHeReadiness.html),
-  [`is_he_ready()`](https://rdrr.io/pkg/CohortReadiness/man/isHeReady.html),
-  [`isHeReady()`](https://rdrr.io/pkg/CohortReadiness/man/isHeReady.html),
-  [`plot_he_readiness()`](https://rdrr.io/pkg/CohortReadiness/man/plotHeReadiness.html),
-  [`plotHeReadiness()`](https://rdrr.io/pkg/CohortReadiness/man/plotHeReadiness.html),
-  [`routing_plan()`](https://rdrr.io/pkg/CohortReadiness/man/routingPlan.html),
-  [`routingPlan()`](https://rdrr.io/pkg/CohortReadiness/man/routingPlan.html),
-  [`summarise_he_readiness()`](https://rdrr.io/pkg/CohortReadiness/man/summariseHeReadiness.html),
-  [`summariseHeReadiness()`](https://rdrr.io/pkg/CohortReadiness/man/summariseHeReadiness.html),
-  [`table_he_readiness()`](https://rdrr.io/pkg/CohortReadiness/man/tableHeReadiness.html),
-  [`tableHeReadiness()`](https://rdrr.io/pkg/CohortReadiness/man/tableHeReadiness.html)
-
 - CohortUtilisation:
 
   [`addEmergency()`](https://rdrr.io/pkg/CohortUtilisation/man/addEmergencyCare.html),
@@ -76,3 +61,18 @@ to see their documentation.
   [`plotUtilization()`](https://rdrr.io/pkg/CohortUtilisation/man/plotUtilization.html),
   [`summariseUtilization()`](https://rdrr.io/pkg/CohortUtilisation/man/summariseUtilization.html),
   [`tableUtilization()`](https://rdrr.io/pkg/CohortUtilisation/man/tableUtilization.html)
+
+- HealthEconomicReadiness:
+
+  [`assess_he_readiness()`](https://rdrr.io/pkg/HealthEconomicReadiness/man/assessHeReadiness.html),
+  [`assessHeReadiness()`](https://rdrr.io/pkg/HealthEconomicReadiness/man/assessHeReadiness.html),
+  [`is_he_ready()`](https://rdrr.io/pkg/HealthEconomicReadiness/man/isHeReady.html),
+  [`isHeReady()`](https://rdrr.io/pkg/HealthEconomicReadiness/man/isHeReady.html),
+  [`plot_he_readiness()`](https://rdrr.io/pkg/HealthEconomicReadiness/man/plotHeReadiness.html),
+  [`plotHeReadiness()`](https://rdrr.io/pkg/HealthEconomicReadiness/man/plotHeReadiness.html),
+  [`routing_plan()`](https://rdrr.io/pkg/HealthEconomicReadiness/man/routingPlan.html),
+  [`routingPlan()`](https://rdrr.io/pkg/HealthEconomicReadiness/man/routingPlan.html),
+  [`summarise_he_readiness()`](https://rdrr.io/pkg/HealthEconomicReadiness/man/summariseHeReadiness.html),
+  [`summariseHeReadiness()`](https://rdrr.io/pkg/HealthEconomicReadiness/man/summariseHeReadiness.html),
+  [`table_he_readiness()`](https://rdrr.io/pkg/HealthEconomicReadiness/man/tableHeReadiness.html),
+  [`tableHeReadiness()`](https://rdrr.io/pkg/HealthEconomicReadiness/man/tableHeReadiness.html)

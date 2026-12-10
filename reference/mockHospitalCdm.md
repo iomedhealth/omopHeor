@@ -2,7 +2,7 @@
 
 Generates an in-memory DuckDB OMOP CDM representing real-world hospital
 data archetypes for testing and demonstrating HE readiness
-([`assessHeReadiness()`](https://rdrr.io/pkg/CohortReadiness/man/assessHeReadiness.html)),
+([`assessHeReadiness()`](https://rdrr.io/pkg/HealthEconomicReadiness/man/assessHeReadiness.html)),
 casemix grouping
 ([`resolveCasemix()`](https://rdrr.io/pkg/CohortCosts/man/resolveCasemix.html)),
 tariff fallback

@@ -75,7 +75,7 @@
 <li>
 <strong>OMOP CDM Native</strong>: Connects directly to OMOP CDM databases via <code>CDMConnector</code> and <code>omopgenerics</code>.</li>
 <li>
-<strong>Modular Monorepo Architecture</strong>: Decouples HE feasibility diagnostics (<code>CohortReadiness</code>), lightweight HCRU extraction (<code>CohortUtilisation</code>), direct &amp; casemix costing (<code>CohortCosts</code>), and HEOR modeling (<code>CohortEconomics</code>) under a unified metapackage (<code>omopHeor</code>).</li>
+<strong>Modular Monorepo Architecture</strong>: Decouples HE feasibility diagnostics (<code>HealthEconomicReadiness</code>), lightweight HCRU extraction (<code>CohortUtilisation</code>), direct &amp; casemix costing (<code>CohortCosts</code>), and HEOR modeling (<code>CohortEconomics</code>) under a unified metapackage (<code>omopHeor</code>).</li>
 <li>
 <strong>Automated Hospital Readiness &amp; Casemix Fallback</strong>: Probes encounter grain (<code>visit_occurrence</code> vs <code>visit_detail</code>), specialty granularity (<code>OMOP-standard</code> vs <code>OMOP-source</code>), computes missing <strong>MS-DRG</strong> / <strong>HRG4+</strong> groups via <a href="https://github.com/iomedhealth/opendrg" class="external-link"><code>opendrg</code></a>, and falls back to bundled <strong>Spain (<code>es_sns</code>)</strong>, <strong>UK (<code>uk_nhs</code>)</strong>, and <strong>US (<code>us_cms</code>)</strong> reference tariffs when <code>COST</code> is absent.</li>
 <li>
@@ -108,7 +108,7 @@
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pkg_install.html" class="external-link">pkg_install</a></span><span class="op">(</span><span class="st">"iomedhealth/omopHeor"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Or install individual standalone domain packages</span></span>
-<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pkg_install.html" class="external-link">pkg_install</a></span><span class="op">(</span><span class="st">"iomedhealth/omopHeor/packages/CohortReadiness"</span><span class="op">)</span></span>
+<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pkg_install.html" class="external-link">pkg_install</a></span><span class="op">(</span><span class="st">"iomedhealth/omopHeor/packages/HealthEconomicReadiness"</span><span class="op">)</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pkg_install.html" class="external-link">pkg_install</a></span><span class="op">(</span><span class="st">"iomedhealth/omopHeor/packages/CohortUtilisation"</span><span class="op">)</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pkg_install.html" class="external-link">pkg_install</a></span><span class="op">(</span><span class="st">"iomedhealth/omopHeor/packages/CohortCosts"</span><span class="op">)</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pkg_install.html" class="external-link">pkg_install</a></span><span class="op">(</span><span class="st">"iomedhealth/omopHeor/packages/CohortEconomics"</span><span class="op">)</span></span>
@@ -195,8 +195,8 @@
 <span><span class="va">cdm_hosp</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/mockHospitalCdm.html">mockHospitalCdm</a></span><span class="op">(</span><span class="st">"uk_hes"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 1. Diagnose HE readiness (grain, specialty granularity, grouper &amp; cost route)</span></span>
-<span><span class="va">readiness</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/CohortReadiness/man/assessHeReadiness.html" class="external-link">assessHeReadiness</a></span><span class="op">(</span><span class="va">cdm_hosp</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/pkg/CohortReadiness/man/tableHeReadiness.html" class="external-link">tableHeReadiness</a></span><span class="op">(</span><span class="va">readiness</span><span class="op">)</span></span>
+<span><span class="va">readiness</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/HealthEconomicReadiness/man/assessHeReadiness.html" class="external-link">assessHeReadiness</a></span><span class="op">(</span><span class="va">cdm_hosp</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/HealthEconomicReadiness/man/tableHeReadiness.html" class="external-link">tableHeReadiness</a></span><span class="op">(</span><span class="va">readiness</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 2. Check readiness -&gt; compute HRG4+/MS-DRG via opendrg -&gt; apply reference tariffs -&gt; run CEA</span></span>
 <span><span class="va">cea</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/CohortEconomics/man/runHospitalHeor.html" class="external-link">runHospitalHeor</a></span><span class="op">(</span><span class="va">cdm_hosp</span>, timeHorizon <span class="op">=</span> <span class="fl">10</span>, nSamples <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span>

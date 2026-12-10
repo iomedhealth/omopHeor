@@ -123,9 +123,9 @@
 <li>
 <strong>Local Monorepo Subpackage Resolution</strong>:
 <ul><li>
-<p>Subpackages (<code>CohortUtilisation</code>, <code>CohortCosts</code>, <code>CohortEconomics</code>) must be installed and documented locally before building the root metapackage:</p>
+<p>Subpackages (<code>HealthEconomicReadiness</code>, <code>CohortUtilisation</code>, <code>CohortCosts</code>, <code>CohortEconomics</code>) must be installed and documented locally before building the root metapackage:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pkg_install.html" class="external-link">pkg_install</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"local::packages/CohortUtilisation"</span>, <span class="st">"local::packages/CohortCosts"</span>, <span class="st">"local::packages/CohortEconomics"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pkg_install.html" class="external-link">pkg_install</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"local::packages/HealthEconomicReadiness"</span>, <span class="st">"local::packages/CohortUtilisation"</span>, <span class="st">"local::packages/CohortCosts"</span>, <span class="st">"local::packages/CohortEconomics"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </li>
 <li><p>In GitHub Actions workflows (<code>.github/workflows/</code>), always pass <code>local::packages/*</code> to <code>extra-packages</code> in <code>r-lib/actions/setup-r-dependencies@v2</code>.</p></li>
 </ul></li>
@@ -146,14 +146,14 @@
 </ul></li>
 <li>
 <strong>Clean <code>R CMD check</code></strong>:
-<ul><li>Ensure <code>rcmdcheck::rcmdcheck(args = c("--no-manual", "--as-cran"), error_on = "warning")</code> passes with 0 errors and 0 warnings on all 3 subpackages and root.</li>
+<ul><li>Ensure <code>rcmdcheck::rcmdcheck(args = c("--no-manual", "--as-cran"), error_on = "warning")</code> passes with 0 errors and 0 warnings on all 4 subpackages and root.</li>
 </ul></li>
 </ol><hr></div>
 <div class="section level2">
 <h2 id="id_4-release--version-management">4. Release &amp; Version Management<a class="anchor" aria-label="anchor" href="#id_4-release--version-management"></a></h2>
 <ul><li>
 <strong>Monorepo Version Synchronization Rule</strong>:
-<ul><li>The root metapackage <code>omopHeor</code> and all 3 subpackages (<code>CohortUtilisation</code>, <code>CohortCosts</code>, <code>CohortEconomics</code>) must strictly maintain synchronized semantic versioning across all <code>DESCRIPTION</code> files and internal dependency bounds (<code>CohortUtilisation (&gt;= X.Y.Z)</code>).</li>
+<ul><li>The root metapackage <code>omopHeor</code> and all 4 subpackages (<code>HealthEconomicReadiness</code>, <code>CohortUtilisation</code>, <code>CohortCosts</code>, <code>CohortEconomics</code>) must strictly maintain synchronized semantic versioning across all <code>DESCRIPTION</code> files and internal dependency bounds (<code>CohortUtilisation (&gt;= X.Y.Z)</code>).</li>
 </ul></li>
 <li>
 <strong>Automated Version Bumping</strong>:
