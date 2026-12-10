@@ -29,7 +29,7 @@ Depends:
     R (>= 4.1.0)
 Roxygen: list(markdown = TRUE)
 Imports: 
-    CohortReadiness (>= 0.8.0),
+    HealthEconomicReadiness (>= 0.8.0),
     CohortUtilisation (>= 0.8.0),
     CohortCosts (>= 0.8.0),
     CohortEconomics (>= 0.8.0),

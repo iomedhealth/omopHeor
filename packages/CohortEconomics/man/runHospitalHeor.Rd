@@ -114,7 +114,7 @@ runs propensity score matching (\code{fit_ps()} -> \code{adjust_ps(ratio, propag
 across 100\% of \code{targetCohort} and \code{comparatorCohort}, materializing an OMOP
 \code{cohort_table} (\code{matchedCohortName}) in \code{cdm}.
 \item \strong{Gate 0 (HE Readiness on Matched Population)}: Calls
-\code{CohortReadiness::assessHeReadiness()} on the matched cohort; aborts cleanly
+\code{HealthEconomicReadiness::assessHeReadiness()} on the matched cohort; aborts cleanly
 (or returns the readiness diagnostic when \code{stopOnBlocked = FALSE}) if blocked.
 \item \strong{Casemix & Tariff Materialization (Scoped to Matched Subjects)}: Calls
 \code{CohortCosts::prepareHospitalCosts()} strictly on the matched subjects — reusing

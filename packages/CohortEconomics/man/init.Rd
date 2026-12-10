@@ -15,7 +15,7 @@ init(cdm, target_cohort, comparator_cohort, outcome_cohort, readiness = NULL)
 
 \item{outcome_cohort}{A string specifying the name of the outcome cohort table in the CDM.}
 
-\item{readiness}{Optional \code{omopheor_readiness} object from \code{CohortReadiness::assessHeReadiness()}.}
+\item{readiness}{Optional \code{omopheor_readiness} object from \code{HealthEconomicReadiness::assessHeReadiness()}.}
 }
 \value{
 An \code{omopheor_study} (\code{hermes_study}) S3 object containing the CDM reference and cohort metadata,

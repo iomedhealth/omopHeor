@@ -41,7 +41,7 @@ MS-DRG or \code{"2025-26-lp"} for HRG4+). Default: \code{NULL} (uses latest bund
 \item{episodes}{Episode source for UK HRG4+: \code{"auto"}, \code{"visit_occurrence"},
 or \code{"visit_detail"}.}
 
-\item{readiness}{Optional \code{omopheor_readiness} object from \code{CohortReadiness::assessHeReadiness()}.}
+\item{readiness}{Optional \code{omopheor_readiness} object from \code{HealthEconomicReadiness::assessHeReadiness()}.}
 }
 \value{
 A \code{tibble} with one row per inpatient \code{visit_occurrence_id} containing

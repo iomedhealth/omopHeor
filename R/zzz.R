@@ -1,7 +1,7 @@
 # Tidyverse-style metapackage attach hook
 
 .onAttach <- function(libname, pkgname) {
-  needed_pkgs <- c("CohortReadiness", "CohortUtilisation", "CohortCosts", "CohortEconomics")
+  needed_pkgs <- c("HealthEconomicReadiness", "CohortUtilisation", "CohortCosts", "CohortEconomics")
 
   # Load namespaces and attach
   attached_status <- character()

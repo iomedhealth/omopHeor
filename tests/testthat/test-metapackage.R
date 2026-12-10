@@ -1,6 +1,6 @@
 test_that("omopHeor metapackage re-exports functions from all 4 sub-packages", {
   library(omopHeor)
-  # CohortReadiness
+  # HealthEconomicReadiness
   expect_true(exists("assessHeReadiness", mode = "function"))
   expect_true(exists("isHeReady", mode = "function"))
   expect_true(exists("tableHeReadiness", mode = "function"))

@@ -12,7 +12,7 @@
 ## Key Features
 
 - **OMOP CDM Native**: Connects directly to OMOP CDM databases via `CDMConnector` and `omopgenerics`.
-- **Modular Monorepo Architecture**: Decouples HE feasibility diagnostics (`CohortReadiness`), lightweight HCRU extraction (`CohortUtilisation`), direct & casemix costing (`CohortCosts`), and HEOR modeling (`CohortEconomics`) under a unified metapackage (`omopHeor`).
+- **Modular Monorepo Architecture**: Decouples HE feasibility diagnostics (`HealthEconomicReadiness`), lightweight HCRU extraction (`CohortUtilisation`), direct & casemix costing (`CohortCosts`), and HEOR modeling (`CohortEconomics`) under a unified metapackage (`omopHeor`).
 - **Automated Hospital Readiness & Casemix Fallback**: Probes encounter grain (`visit_occurrence` vs `visit_detail`), specialty granularity (`OMOP-standard` vs `OMOP-source`), computes missing **MS-DRG** / **HRG4+** groups via [`opendrg`](https://github.com/iomedhealth/opendrg), and falls back to bundled **Spain (`es_sns`)**, **UK (`uk_nhs`)**, and **US (`us_cms`)** reference tariffs when `COST` is absent.
 - **3-Layer Care Utilization Suite**: Episode constructors, in-database column enrichers, and standardized GT / Flextable reporting.
 - **Direct Medical Cost Extraction**: Polymorphic OMOP `COST` table linkage across visits, drugs, and procedures with automated zero-fill or casemix-tariff fallback.
@@ -33,7 +33,7 @@
 pak::pkg_install("iomedhealth/omopHeor")
 
 # Or install individual standalone domain packages
-pak::pkg_install("iomedhealth/omopHeor/packages/CohortReadiness")
+pak::pkg_install("iomedhealth/omopHeor/packages/HealthEconomicReadiness")
 pak::pkg_install("iomedhealth/omopHeor/packages/CohortUtilisation")
 pak::pkg_install("iomedhealth/omopHeor/packages/CohortCosts")
 pak::pkg_install("iomedhealth/omopHeor/packages/CohortEconomics")

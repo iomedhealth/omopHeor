@@ -46,7 +46,7 @@ reference tariffs via \code{\link[=prepareHospitalCosts]{prepareHospitalCosts()}
 
 \item{priceYear}{Integer target price year for fallback tariffs. Default: \code{2026L}.}
 
-\item{readiness}{Optional \code{omopheor_readiness} object from \code{CohortReadiness::assessHeReadiness()}.}
+\item{readiness}{Optional \code{omopheor_readiness} object from \code{HealthEconomicReadiness::assessHeReadiness()}.}
 
 \item{ungroupedPolicy}{Handling of ungrouped inpatient stays when \code{fallback = TRUE}:
 \code{"exclude_from_cost"}, \code{"impute_specialty_los"}, or \code{"zero"}.}

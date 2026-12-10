@@ -23,11 +23,11 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: local::packages/CohortReadiness, local::packages/CohortUtilisation, local::packages/CohortCosts, local::packages/CohortEconomics, iomedhealth/opendrg, any::rcmdcheck
+          extra-packages: local::packages/HealthEconomicReadiness, local::packages/CohortUtilisation, local::packages/CohortCosts, local::packages/CohortEconomics, iomedhealth/opendrg, any::rcmdcheck
           needs: check
 
-      - name: Check CohortReadiness
-        run: Rscript -e "rcmdcheck::rcmdcheck('packages/CohortReadiness', args = c('--no-manual', '--as-cran'), error_on = 'warning')"
+      - name: Check HealthEconomicReadiness
+        run: Rscript -e "rcmdcheck::rcmdcheck('packages/HealthEconomicReadiness', args = c('--no-manual', '--as-cran'), error_on = 'warning')"
 
       - name: Check CohortUtilisation
         run: Rscript -e "rcmdcheck::rcmdcheck('packages/CohortUtilisation', args = c('--no-manual', '--as-cran'), error_on = 'warning')"

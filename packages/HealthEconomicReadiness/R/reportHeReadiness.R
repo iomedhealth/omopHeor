@@ -34,8 +34,8 @@ summariseHeReadiness <- function(readiness) {
   settingsDf <- tibble::tibble(
     result_id = 1L,
     result_type = "summarise_he_readiness",
-    package_name = "CohortReadiness",
-    package_version = as.character(utils::packageVersion("CohortReadiness")),
+    package_name = "HealthEconomicReadiness",
+    package_version = as.character(utils::packageVersion("HealthEconomicReadiness")),
     jurisdiction = as.character(readiness$routing_plan$jurisdiction),
     cost_strategy = as.character(readiness$routing_plan$cost_strategy),
     grouper_system = as.character(readiness$routing_plan$grouper_system)

@@ -191,5 +191,5 @@ test_that("runHospitalHeor executes full readiness -> DRG/HRG -> tariff -> CEA p
   expect_error(runHospitalHeor(badCdm), "Health Economic Readiness gate")
   diagOnly <- runHospitalHeor(badCdm, stopOnBlocked = FALSE)
   expect_s3_class(diagOnly, "omopheor_readiness")
-  expect_false(CohortReadiness::isHeReady(diagOnly))
+  expect_false(HealthEconomicReadiness::isHeReady(diagOnly))
 })

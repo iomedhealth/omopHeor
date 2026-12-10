@@ -30,12 +30,12 @@ reference:
   - title: "Gate 0: Health Economic Readiness"
     desc: "Feasibility probes, encounter grain detection, and automated HEOR routing."
     contents:
-      - CohortReadiness::assessHeReadiness
-      - CohortReadiness::isHeReady
-      - CohortReadiness::routingPlan
-      - CohortReadiness::summariseHeReadiness
-      - CohortReadiness::tableHeReadiness
-      - CohortReadiness::plotHeReadiness
+      - HealthEconomicReadiness::assessHeReadiness
+      - HealthEconomicReadiness::isHeReady
+      - HealthEconomicReadiness::routingPlan
+      - HealthEconomicReadiness::summariseHeReadiness
+      - HealthEconomicReadiness::tableHeReadiness
+      - HealthEconomicReadiness::plotHeReadiness
   - title: "Stage 1: Cohort Generation"
     desc: "Functions for defining, initializing, and building care episodes."
     contents:

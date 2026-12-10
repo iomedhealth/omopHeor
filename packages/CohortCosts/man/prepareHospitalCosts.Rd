@@ -36,7 +36,7 @@ prepare_hospital_costs(
 \arguments{
 \item{cdm}{A \code{cdm_reference} (or named list of OMOP tables).}
 
-\item{readiness}{Optional \code{omopheor_readiness} object from \code{CohortReadiness::assessHeReadiness()}.}
+\item{readiness}{Optional \code{omopheor_readiness} object from \code{HealthEconomicReadiness::assessHeReadiness()}.}
 
 \item{cohort}{Optional cohort table name or \code{cohort_table} to scope computation.}
 

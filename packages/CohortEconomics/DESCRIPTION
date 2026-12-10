@@ -30,7 +30,7 @@ Roxygen: list(markdown = TRUE)
 Imports: 
     CDMConnector (>= 1.4.0),
     omopgenerics (>= 0.3.0),
-    CohortReadiness (>= 0.8.0),
+    HealthEconomicReadiness (>= 0.8.0),
     CohortUtilisation (>= 0.8.0),
     CohortCosts (>= 0.8.0),
     BCEA,

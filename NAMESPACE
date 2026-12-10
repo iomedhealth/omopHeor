@@ -101,20 +101,6 @@ importFrom(CohortEconomics,
   summarise_baseline,
   table_summary
 )
-importFrom(CohortReadiness,
-  assessHeReadiness,
-  assess_he_readiness,
-  isHeReady,
-  is_he_ready,
-  plotHeReadiness,
-  plot_he_readiness,
-  routingPlan,
-  routing_plan,
-  summariseHeReadiness,
-  summarise_he_readiness,
-  tableHeReadiness,
-  table_he_readiness
-)
 importFrom(CohortUtilisation,
   addEmergency,
   addEmergencyCare,
@@ -135,6 +121,20 @@ importFrom(CohortUtilisation,
   plotUtilization,
   summariseUtilization,
   tableUtilization
+)
+importFrom(HealthEconomicReadiness,
+  assessHeReadiness,
+  assess_he_readiness,
+  isHeReady,
+  is_he_ready,
+  plotHeReadiness,
+  plot_he_readiness,
+  routingPlan,
+  routing_plan,
+  summariseHeReadiness,
+  summarise_he_readiness,
+  tableHeReadiness,
+  table_he_readiness
 )
 importFrom(dbplyr,in_schema)
 importFrom(dplyr,select)

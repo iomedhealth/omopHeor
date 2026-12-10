@@ -150,7 +150,7 @@ inferQuickRouting <- function(cdm, jurisdiction = "auto", readiness = NULL) {
 #'   `"status"`, `"cohort_codelist"`, `"codelist"`, or `"first"`.
 #' @param episodes Episode source for UK HRG4+: `"auto"`, `"visit_occurrence"`,
 #'   or `"visit_detail"`.
-#' @param readiness Optional `omopheor_readiness` object from `CohortReadiness::assessHeReadiness()`.
+#' @param readiness Optional `omopheor_readiness` object from `HealthEconomicReadiness::assessHeReadiness()`.
 #'
 #' @return A `tibble` with one row per inpatient `visit_occurrence_id` containing
 #'   `visit_occurrence_id`, `person_id`, `casemix_system`, `casemix_code`,

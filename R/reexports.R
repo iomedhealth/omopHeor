@@ -1,33 +1,33 @@
-# Top-level re-exports from CohortReadiness, CohortUtilisation, CohortCosts, and CohortEconomics
+# Top-level re-exports from HealthEconomicReadiness, CohortUtilisation, CohortCosts, and CohortEconomics
 
-# --- CohortReadiness ---
-#' @importFrom CohortReadiness assessHeReadiness assess_he_readiness isHeReady is_he_ready routingPlan routing_plan
+# --- HealthEconomicReadiness ---
+#' @importFrom HealthEconomicReadiness assessHeReadiness assess_he_readiness isHeReady is_he_ready routingPlan routing_plan
 #' @export
-CohortReadiness::assessHeReadiness
+HealthEconomicReadiness::assessHeReadiness
 #' @export
-CohortReadiness::assess_he_readiness
+HealthEconomicReadiness::assess_he_readiness
 #' @export
-CohortReadiness::isHeReady
+HealthEconomicReadiness::isHeReady
 #' @export
-CohortReadiness::is_he_ready
+HealthEconomicReadiness::is_he_ready
 #' @export
-CohortReadiness::routingPlan
+HealthEconomicReadiness::routingPlan
 #' @export
-CohortReadiness::routing_plan
+HealthEconomicReadiness::routing_plan
 
-#' @importFrom CohortReadiness summariseHeReadiness summarise_he_readiness tableHeReadiness table_he_readiness plotHeReadiness plot_he_readiness
+#' @importFrom HealthEconomicReadiness summariseHeReadiness summarise_he_readiness tableHeReadiness table_he_readiness plotHeReadiness plot_he_readiness
 #' @export
-CohortReadiness::summariseHeReadiness
+HealthEconomicReadiness::summariseHeReadiness
 #' @export
-CohortReadiness::summarise_he_readiness
+HealthEconomicReadiness::summarise_he_readiness
 #' @export
-CohortReadiness::tableHeReadiness
+HealthEconomicReadiness::tableHeReadiness
 #' @export
-CohortReadiness::table_he_readiness
+HealthEconomicReadiness::table_he_readiness
 #' @export
-CohortReadiness::plotHeReadiness
+HealthEconomicReadiness::plotHeReadiness
 #' @export
-CohortReadiness::plot_he_readiness
+HealthEconomicReadiness::plot_he_readiness
 
 
 # --- CohortUtilisation ---

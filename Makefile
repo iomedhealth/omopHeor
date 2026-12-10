@@ -33,11 +33,11 @@ help:
 
 # Install local subpackages into active R library.
 install-deps:
-	Rscript -e "pak::pkg_install(c('local::packages/CohortReadiness', 'local::packages/CohortUtilisation', 'local::packages/CohortCosts', 'local::packages/CohortEconomics'))"
+	Rscript -e "pak::pkg_install(c('local::packages/HealthEconomicReadiness', 'local::packages/CohortUtilisation', 'local::packages/CohortCosts', 'local::packages/CohortEconomics'))"
 
 # Update roxygen documentation across monorepo.
 document:
-	Rscript -e "devtools::document('packages/CohortReadiness')"
+	Rscript -e "devtools::document('packages/HealthEconomicReadiness')"
 	Rscript -e "devtools::document('packages/CohortUtilisation')"
 	Rscript -e "devtools::document('packages/CohortCosts')"
 	Rscript -e "devtools::document('packages/CohortEconomics')"
@@ -49,9 +49,9 @@ doc: document
 # Run all testthat suites across all packages.
 test: test-readiness test-utilisation test-costs test-economics test-root
 
-# Run testthat suite for CohortReadiness.
+# Run testthat suite for HealthEconomicReadiness.
 test-readiness:
-	Rscript -e "devtools::test('packages/CohortReadiness')"
+	Rscript -e "devtools::test('packages/HealthEconomicReadiness')"
 
 # Run testthat suite for CohortUtilisation.
 test-utilisation:
@@ -71,7 +71,7 @@ test-root:
 
 # Run R CMD check --as-cran across all packages.
 check:
-	Rscript -e "rcmdcheck::rcmdcheck('packages/CohortReadiness', args = c('--no-manual', '--as-cran'), error_on = 'warning')"
+	Rscript -e "rcmdcheck::rcmdcheck('packages/HealthEconomicReadiness', args = c('--no-manual', '--as-cran'), error_on = 'warning')"
 	Rscript -e "rcmdcheck::rcmdcheck('packages/CohortUtilisation', args = c('--no-manual', '--as-cran'), error_on = 'warning')"
 	Rscript -e "rcmdcheck::rcmdcheck('packages/CohortCosts', args = c('--no-manual', '--as-cran'), error_on = 'warning')"
 	Rscript -e "rcmdcheck::rcmdcheck('packages/CohortEconomics', args = c('--no-manual', '--as-cran'), error_on = 'warning')"
@@ -79,7 +79,7 @@ check:
 
 # Format code using styler.
 style:
-	Rscript -e "styler::style_dir('packages/CohortReadiness/R'); styler::style_dir('packages/CohortUtilisation/R'); styler::style_dir('packages/CohortCosts/R'); styler::style_dir('packages/CohortEconomics/R'); styler::style_dir('R')"
+	Rscript -e "styler::style_dir('packages/HealthEconomicReadiness/R'); styler::style_dir('packages/CohortUtilisation/R'); styler::style_dir('packages/CohortCosts/R'); styler::style_dir('packages/CohortEconomics/R'); styler::style_dir('R')"
 
 # Lint code using lintr.
 lint:

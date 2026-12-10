@@ -14,7 +14,7 @@
 #' @param jurisdiction Healthcare jurisdiction for fallback tariffs (`"auto"`,
 #'   `"es_sns"`, `"uk_nhs"`, `"us_cms"`). Default: `"auto"`.
 #' @param priceYear Integer target price year for fallback tariffs. Default: `2026L`.
-#' @param readiness Optional `omopheor_readiness` object from `CohortReadiness::assessHeReadiness()`.
+#' @param readiness Optional `omopheor_readiness` object from `HealthEconomicReadiness::assessHeReadiness()`.
 #' @param ungroupedPolicy Handling of ungrouped inpatient stays when `fallback = TRUE`:
 #'   `"exclude_from_cost"`, `"impute_specialty_los"`, or `"zero"`.
 #'

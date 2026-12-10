@@ -60,7 +60,7 @@ currencyConceptForJurisdiction <- function(jurisdiction) {
 #'    and unbundled ambulatory procedure encounters using bundled reference tariffs.
 #'
 #' @param cdm A `cdm_reference` (or named list of OMOP tables).
-#' @param readiness Optional `omopheor_readiness` object from `CohortReadiness::assessHeReadiness()`.
+#' @param readiness Optional `omopheor_readiness` object from `HealthEconomicReadiness::assessHeReadiness()`.
 #' @param cohort Optional cohort table name or `cohort_table` to scope computation.
 #' @param jurisdiction Target healthcare system: `"auto"`, `"es_sns"`, `"uk_nhs"`, or `"us_cms"`.
 #' @param priceYear Integer target price year (2015--2026). Default: `2026L`.

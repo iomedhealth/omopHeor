@@ -1,4 +1,4 @@
-Package: CohortReadiness
+Package: HealthEconomicReadiness
 Title: Health Economic Data Readiness and Feasibility Diagnostics on OMOP CDM
 Version: 0.8.0
 Authors@R: c(

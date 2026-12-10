@@ -8,7 +8,7 @@
 #'    across 100% of `targetCohort` and `comparatorCohort`, materializing an OMOP
 #'    `cohort_table` (`matchedCohortName`) in `cdm`.
 #' 2. **Gate 0 (HE Readiness on Matched Population)**: Calls
-#'    `CohortReadiness::assessHeReadiness()` on the matched cohort; aborts cleanly
+#'    `HealthEconomicReadiness::assessHeReadiness()` on the matched cohort; aborts cleanly
 #'    (or returns the readiness diagnostic when `stopOnBlocked = FALSE`) if blocked.
 #' 3. **Casemix & Tariff Materialization (Scoped to Matched Subjects)**: Calls
 #'    `CohortCosts::prepareHospitalCosts()` strictly on the matched subjects — reusing
@@ -79,7 +79,7 @@ runHospitalHeor <- function(
 
   # Pre-flight structural readiness check if CDM is not even a valid cdm_reference / lacks core tables
   if (!is.list(cdm) || !all(c("person", "visit_occurrence") %in% names(cdm))) {
-    readinessBlocked <- CohortReadiness::assessHeReadiness(cdm = cdm, jurisdiction = jurisdiction)
+    readinessBlocked <- HealthEconomicReadiness::assessHeReadiness(cdm = cdm, jurisdiction = jurisdiction)
     if (!isTRUE(stopOnBlocked)) {
       return(readinessBlocked)
     }
@@ -87,7 +87,7 @@ runHospitalHeor <- function(
     cli::cli_abort(c(
       "Hospital CDM did not pass the Health Economic Readiness gate.",
       "x" = if (!is.null(reason)) reason else "Missing required OMOP core tables.",
-      "i" = "Inspect diagnostics with {.code CohortReadiness::assessHeReadiness(cdm)}."
+      "i" = "Inspect diagnostics with {.code HealthEconomicReadiness::assessHeReadiness(cdm)}."
     ))
   }
 
@@ -161,12 +161,12 @@ runHospitalHeor <- function(
   )
 
   # Step 2: Gate 0 — Assess HE Readiness scoped strictly to the matched cohort
-  readiness <- CohortReadiness::assessHeReadiness(
+  readiness <- HealthEconomicReadiness::assessHeReadiness(
     cdm = cdm[[matchedCohortName]],
     jurisdiction = jurisdiction
   )
 
-  if (!CohortReadiness::isHeReady(readiness, allowReview = allowReview)) {
+  if (!HealthEconomicReadiness::isHeReady(readiness, allowReview = allowReview)) {
     if (!isTRUE(stopOnBlocked)) {
       return(readiness)
     }
@@ -177,7 +177,7 @@ runHospitalHeor <- function(
     cli::cli_abort(c(
       "Hospital CDM did not pass the Health Economic Readiness gate.",
       "x" = reason,
-      "i" = "Inspect diagnostics with {.code CohortReadiness::assessHeReadiness(cdm)}."
+      "i" = "Inspect diagnostics with {.code HealthEconomicReadiness::assessHeReadiness(cdm)}."
     ))
   }
 

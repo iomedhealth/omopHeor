@@ -13,7 +13,7 @@
 #' @param target_cohort A string specifying the name of the target cohort table in the CDM.
 #' @param comparator_cohort A string specifying the name of the comparator cohort table in the CDM.
 #' @param outcome_cohort A string specifying the name of the outcome cohort table in the CDM.
-#' @param readiness Optional `omopheor_readiness` object from `CohortReadiness::assessHeReadiness()`.
+#' @param readiness Optional `omopheor_readiness` object from `HealthEconomicReadiness::assessHeReadiness()`.
 #'
 #' @return An `omopheor_study` (`hermes_study`) S3 object containing the CDM reference and cohort metadata,
 #' ready to be piped into `summarise_baseline()`.
