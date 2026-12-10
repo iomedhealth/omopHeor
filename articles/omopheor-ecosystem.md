@@ -3,9 +3,11 @@
 ## The omopHeor Ecosystem
 
 **omopHeor** is an R package ecosystem developed by
-[IOMED](https://www.iomed.health/) for Real-World Evidence (RWE) and
-Health Economics and Outcomes Research (HEOR) on observational
-healthcare data structured in the **OMOP Common Data Model (CDM)**.
+[IOMED](https://www.iomed.health/) and the [Oxford HEOR Team (NDORMS,
+University of Oxford)](https://github.com/HEOR-NDORMS) for Real-World
+Evidence (RWE) and Health Economics and Outcomes Research (HEOR) on
+observational healthcare data structured in the **OMOP Common Data Model
+(CDM)**.
 
 The framework adopts a **modular monorepo architecture** composed of
 three standalone domain packages under the DARWIN EU standard, unified

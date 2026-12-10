@@ -7,12 +7,14 @@
 MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 **omopHeor** is an R-based analytical ecosystem developed by
-[IOMED](https://www.iomed.health/) for Real-World Evidence (RWE) and
-Health Economics and Outcomes Research (HEOR). It streamlines the
-end-to-end process of Healthcare Resource Utilization (HCRU) analysis,
-direct medical costing, and Cost-Effectiveness Analysis (CEA) directly
-on observational healthcare data structured in the **OMOP Common Data
-Model (CDM)**.
+[IOMED](https://www.iomed.health/) and the [Health Economics and
+Outcomes Research (HEOR) Team at NDORMS, University of
+Oxford](https://github.com/HEOR-NDORMS) for Real-World Evidence (RWE)
+and Health Economics and Outcomes Research (HEOR). It streamlines the
+end-to-end process of Health Economic Data Readiness, Healthcare
+Resource Utilization (HCRU) analysis, casemix & direct medical costing,
+and Cost-Effectiveness Analysis (CEA) directly on observational
+healthcare data structured in the **OMOP Common Data Model (CDM)**.
 
 ## Key Features
 
@@ -205,6 +207,10 @@ explore the documentation articles:
   (HEOR)](https://github.com/HEOR-NDORMS), Nuffield Department of
   Orthopaedics, Rheumatology and Musculoskeletal Sciences (NDORMS),
   University of Oxford, Oxford, UK (`rafael.pinedo@ndorms.ox.ac.uk`)
+- **Oxford HEOR Team** — [Health Economics and Outcomes Research
+  (HEOR-NDORMS)](https://github.com/HEOR-NDORMS), Nuffield Department of
+  Orthopaedics, Rheumatology and Musculoskeletal Sciences (NDORMS),
+  University of Oxford, Oxford, UK
 
 ## Contributing
 
