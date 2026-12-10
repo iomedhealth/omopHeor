@@ -13,7 +13,7 @@ footer:
     left: copyright
     right: built_with
   components:
-    copyright: "Developed and Copyrighted by [IOMED](https://iomed.health)."
+    copyright: "Developed by [IOMED](https://www.iomed.health/) and the [Oxford HEOR Team (NDORMS)](https://github.com/HEOR-NDORMS)."
 articles:
   - title: "Getting Started"
     navbar: "Getting Started"
