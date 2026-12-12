@@ -1,5 +1,47 @@
 # Changelog
 
+## omopHeor 0.8.0
+
+### New Subpackage & Adaptive Hospital HEOR Suite
+
+- **`HealthEconomicReadiness` (`packages/HealthEconomicReadiness`)**:
+  - Added standalone subpackage evaluating OMOP CDM readiness across
+    datasource care-setting scope and conditional event-level
+    completeness checks
+    ([`assessHeReadiness()`](https://rdrr.io/pkg/HealthEconomicReadiness/man/assessHeReadiness.html),
+    [`isHeReady()`](https://rdrr.io/pkg/HealthEconomicReadiness/man/isHeReady.html),
+    [`routingPlan()`](https://rdrr.io/pkg/HealthEconomicReadiness/man/routingPlan.html),
+    [`summariseHeReadiness()`](https://rdrr.io/pkg/HealthEconomicReadiness/man/summariseHeReadiness.html),
+    [`tableHeReadiness()`](https://rdrr.io/pkg/HealthEconomicReadiness/man/tableHeReadiness.html),
+    [`plotHeReadiness()`](https://rdrr.io/pkg/HealthEconomicReadiness/man/plotHeReadiness.html)).
+- **Multi-Country Reference Tariffs & Dynamic Casemix Bridge
+  (`CohortCosts`)**:
+  - Added bundled reference tariff schedules (`es_sns`, `uk_nhs`,
+    `us_cms`), healthcare CPI inflation helpers
+    ([`getReferenceTariffs()`](https://rdrr.io/pkg/CohortCosts/man/getReferenceTariffs.html),
+    [`inflateCosts()`](https://rdrr.io/pkg/CohortCosts/man/inflateCosts.html),
+    [`normalizeCasemixCode()`](https://rdrr.io/pkg/CohortCosts/man/normalizeCasemixCode.html)),
+    and automated hospital casemix/tariff materialization
+    ([`resolveCasemix()`](https://rdrr.io/pkg/CohortCosts/man/resolveCasemix.html),
+    [`prepareHospitalCosts()`](https://rdrr.io/pkg/CohortCosts/man/prepareHospitalCosts.html),
+    [`costProvenance()`](https://rdrr.io/pkg/CohortCosts/man/costProvenance.html),
+    `addCosts(..., fallback = TRUE)`).
+- **Grain-Aware HCRU & Match-First End-to-End Orchestration
+  (`CohortUtilisation` & `CohortEconomics`)**:
+  - Added `grain = c("visit_occurrence", "visit_detail", "auto")` to
+    [`CohortUtilisation::addOutpatientVisits()`](https://rdrr.io/pkg/CohortUtilisation/man/addOutpatientVisits.html)
+    and
+    [`addVisits()`](https://rdrr.io/pkg/CohortUtilisation/man/addVisits.html),
+    plus
+    [`computeVisitCohorts()`](https://rdrr.io/pkg/CohortUtilisation/man/computeVisitCohorts.html).
+  - Added `1:k` (`ratio`) matching and `propagateIndexDate` support to
+    [`CohortEconomics::adjust_ps()`](https://rdrr.io/pkg/CohortEconomics/man/adjust_ps.html),
+    and added
+    [`runHospitalHeor()`](https://rdrr.io/pkg/CohortEconomics/man/runHospitalHeor.html) +
+    [`mockHospitalCdm()`](https://iomedhealth.github.io/omopHeor/reference/mockHospitalCdm.md).
+
+------------------------------------------------------------------------
+
 ## omopHeor 0.7.3
 
 ### Documentation & Developer Experience
