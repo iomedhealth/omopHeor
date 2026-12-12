@@ -9,6 +9,10 @@ table_summary(study)
 \arguments{
 \item{study}{An \code{omopheor_cea} (\code{hermes_cea}) object}
 }
+\value{
+A summary list returned by \code{summary()} on the underlying \code{BCEA} object,
+containing incremental costs, incremental QALYs, ICER, and Expected Incremental Benefit.
+}
 \description{
 Returns a statistical summary table of the CEA results, detailing incremental costs,
 incremental QALYs, and the ICER.

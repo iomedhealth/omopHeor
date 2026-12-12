@@ -21,3 +21,6 @@ or \code{"HRG:XXXXX"}), with \code{NA_character_} for missing/empty inputs.
 \description{
 Normalize Diagnosis Related Group (DRG / APR-GRD) and HRG Codes
 }
+\examples{
+normalizeCasemixCode(c("GRD 20-2", "251", "HN12F"))
+}

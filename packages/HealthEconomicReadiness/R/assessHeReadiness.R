@@ -33,6 +33,18 @@
 #'   containing `overall_status`, `heor_viable`, `setting_scope`, `checks`,
 #'   `hospital_overview`, `visit_structure`, `specialty_summary`,
 #'   `specialty_matrix`, `cost_summary`, and `routing_plan`.
+#' @examples
+#' cdm <- list(
+#'   person = tibble::tibble(person_id = 1:2, gender_concept_id = 8507L, year_of_birth = 1965L),
+#'   visit_occurrence = tibble::tibble(
+#'     visit_occurrence_id = 1:2, person_id = 1:2, visit_concept_id = c(9201L, 9202L),
+#'     visit_start_date = as.Date(c("2024-01-10", "2024-02-01")),
+#'     visit_end_date = as.Date(c("2024-01-14", "2024-02-01"))
+#'   )
+#' )
+#' res <- assessHeReadiness(cdm)
+#' isHeReady(res)
+#' routingPlan(res)$cost_strategy
 #' @export
 assessHeReadiness <- function(
   cdm,

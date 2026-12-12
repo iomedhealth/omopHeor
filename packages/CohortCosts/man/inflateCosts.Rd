@@ -35,3 +35,6 @@ Numeric vector of inflation-adjusted monetary amounts.
 \description{
 Inflate or Deflate Healthcare Costs Across Price Years
 }
+\examples{
+inflateCosts(100, fromYear = 2020, toYear = 2026, jurisdiction = "es_sns")
+}

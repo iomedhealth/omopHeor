@@ -37,3 +37,6 @@ the United Kingdom (\code{"uk_nhs"}, GBP: NHS England National Cost Collection
 or the United States (\code{"us_cms"}, USD: CMS Medicare IPPS \code{MS-DRG} v44.0 and
 OPPS/MPFS setting benchmarks), adjusted to \code{priceYear}.
 }
+\examples{
+head(getReferenceTariffs("uk_nhs", table = "settings"))
+}

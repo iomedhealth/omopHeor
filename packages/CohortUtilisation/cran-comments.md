@@ -1,17 +1,17 @@
 ## CRAN Submission
 
-This is a new submission (initial release of `CohortUtilisation`).
+This is an update of `CohortUtilisation` from `0.6.1` to `0.8.0`.
+
+Note to CRAN maintainers:
+* My maintainer email address has been updated from `gabriel@iomed.health` to `gabriel.maeztu@iomed.health` (same maintainer, Gabriel Maeztu). I have access to both inboxes to confirm the transition.
+* Added Gianluca Fabiano and Rafael Pinedo-Villanueva (University of Oxford) as package co-authors (`aut`).
 
 ## Test environments
-* local macOS (aarch64-apple-darwin, R 4.4 / 4.6)
-* win-builder (devel and release)
-* GitHub Actions CI (ubuntu-latest, macos-latest, windows-latest)
+* local macOS (aarch64-apple-darwin, R 4.6.1)
+* GitHub Actions CI (ubuntu-latest)
 
 ## R CMD check results
 
 0 errors | 0 warnings | 1 note
 
-* This is a new release.
-
-## Notes for CRAN maintainers
-`CohortUtilisation` provides in-database healthcare resource utilization (HCRU) extraction across inpatient, emergency, outpatient, pharmacy, and procedure domains for Observational Medical Outcomes Partnership (OMOP) Common Data Model (CDM) cohorts, adhering strictly to DARWIN EU and OHDSI standards.
+* Maintainer email update note (`gabriel@iomed.health` -> `gabriel.maeztu@iomed.health`).

@@ -1,3 +1,17 @@
+# omopHeor 0.8.0
+
+## New Subpackage & Adaptive Hospital HEOR Suite
+
+* **`HealthEconomicReadiness` (`packages/HealthEconomicReadiness`)**:
+  * Added standalone subpackage evaluating OMOP CDM readiness across datasource care-setting scope and conditional event-level completeness checks (`assessHeReadiness()`, `isHeReady()`, `routingPlan()`, `summariseHeReadiness()`, `tableHeReadiness()`, `plotHeReadiness()`).
+* **Multi-Country Reference Tariffs & Dynamic Casemix Bridge (`CohortCosts`)**:
+  * Added bundled reference tariff schedules (`es_sns`, `uk_nhs`, `us_cms`), healthcare CPI inflation helpers (`getReferenceTariffs()`, `inflateCosts()`, `normalizeCasemixCode()`), and automated hospital casemix/tariff materialization (`resolveCasemix()`, `prepareHospitalCosts()`, `costProvenance()`, `addCosts(..., fallback = TRUE)`).
+* **Grain-Aware HCRU & Match-First End-to-End Orchestration (`CohortUtilisation` & `CohortEconomics`)**:
+  * Added `grain = c("visit_occurrence", "visit_detail", "auto")` to `CohortUtilisation::addOutpatientVisits()` and `addVisits()`, plus `computeVisitCohorts()`.
+  * Added `1:k` (`ratio`) matching and `propagateIndexDate` support to `CohortEconomics::adjust_ps()`, and added `runHospitalHeor()` + `mockHospitalCdm()`.
+
+---
+
 # omopHeor 0.7.3
 
 ## Documentation & Developer Experience

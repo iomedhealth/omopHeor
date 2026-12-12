@@ -32,3 +32,14 @@ A \code{gt_tbl} or \code{tibble} summarizing readiness diagnostics.
 \description{
 Format HE Readiness Checks or Datasource Setting Scope as a Table
 }
+\examples{
+cdm <- list(
+  person = tibble::tibble(person_id = 1L, gender_concept_id = 8507L, year_of_birth = 1970L),
+  visit_occurrence = tibble::tibble(
+    visit_occurrence_id = 1L, person_id = 1L, visit_concept_id = 9202L,
+    visit_start_date = as.Date("2024-03-01"), visit_end_date = as.Date("2024-03-01")
+  )
+)
+r <- assessHeReadiness(cdm)
+tableHeReadiness(r, type = "tibble")
+}

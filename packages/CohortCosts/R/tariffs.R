@@ -21,6 +21,8 @@ loadReferenceTariffBundle <- function() {
 #'   (INE ECOICOP 06 Sanidad), `"uk_nhs"` (NHSCII), or `"us_cms"` (BLS Medical CPI).
 #'
 #' @return Numeric vector of inflation-adjusted monetary amounts.
+#' @examples
+#' inflateCosts(100, fromYear = 2020, toYear = 2026, jurisdiction = "es_sns")
 #' @export
 inflateCosts <- function(
   amount,
@@ -69,6 +71,8 @@ inflate_costs <- inflateCosts
 #' @param priceYear Integer scalar target price year (2015--2026). Default: `2026L`.
 #'
 #' @return A `tibble` containing the requested reference tariff schedule.
+#' @examples
+#' head(getReferenceTariffs("uk_nhs", table = "settings"))
 #' @export
 getReferenceTariffs <- function(
   jurisdiction = c("es_sns", "uk_nhs", "us_cms"),
@@ -115,6 +119,8 @@ get_reference_tariffs <- getReferenceTariffs
 #'
 #' @return Character vector of canonical codes (`"APR-GRD:XXX-S"`, `"MS-DRG:XXX"`,
 #'   or `"HRG:XXXXX"`), with `NA_character_` for missing/empty inputs.
+#' @examples
+#' normalizeCasemixCode(c("GRD 20-2", "251", "HN12F"))
 #' @export
 normalizeCasemixCode <- function(
   code,

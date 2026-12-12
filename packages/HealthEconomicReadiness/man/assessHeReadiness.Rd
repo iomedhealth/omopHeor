@@ -69,3 +69,16 @@ structured EHR vs. NLP \code{32858} coding among stays, provider/specialty
 completeness among encounters, and native cost/DRG coverage among visits).
 }
 }
+\examples{
+cdm <- list(
+  person = tibble::tibble(person_id = 1:2, gender_concept_id = 8507L, year_of_birth = 1965L),
+  visit_occurrence = tibble::tibble(
+    visit_occurrence_id = 1:2, person_id = 1:2, visit_concept_id = c(9201L, 9202L),
+    visit_start_date = as.Date(c("2024-01-10", "2024-02-01")),
+    visit_end_date = as.Date(c("2024-01-14", "2024-02-01"))
+  )
+)
+res <- assessHeReadiness(cdm)
+isHeReady(res)
+routingPlan(res)$cost_strategy
+}

@@ -123,5 +123,7 @@ plot_plane <- function(study) BCEA::ceplane.plot(study$cea_results)
 #' ```
 #'
 #' @param study An `omopheor_cea` (`hermes_cea`) object
+#' @return A summary list returned by `summary()` on the underlying `BCEA` object,
+#'   containing incremental costs, incremental QALYs, ICER, and Expected Incremental Benefit.
 #' @export
 table_summary <- function(study) summary(study$cea_results)

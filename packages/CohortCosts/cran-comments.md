@@ -1,17 +1,17 @@
 ## CRAN Submission
 
-This is a new submission (initial release of `CohortCosts`).
+This is an update of `CohortCosts` from `0.6.1` to `0.8.0`.
+
+Note to CRAN maintainers:
+* My maintainer email address has been updated from `gabriel@iomed.health` to `gabriel.maeztu@iomed.health` (same maintainer, Gabriel Maeztu). I have access to both inboxes to confirm the transition.
+* Added Gianluca Fabiano and Rafael Pinedo-Villanueva (University of Oxford) as package co-authors (`aut`).
 
 ## Test environments
-* local macOS (aarch64-apple-darwin, R 4.4 / 4.6)
-* win-builder (devel and release)
-* GitHub Actions CI (ubuntu-latest, macos-latest, windows-latest)
+* local macOS (aarch64-apple-darwin, R 4.6.1)
+* GitHub Actions CI (ubuntu-latest)
 
 ## R CMD check results
 
 0 errors | 0 warnings | 1 note
 
-* This is a new release.
-
-## Notes for CRAN maintainers
-`CohortCosts` links polymorphic Observational Medical Outcomes Partnership (OMOP) COST records to clinical events and tracks medical expenditures, unit cost tariffs, and healthcare price indices for OMOP Common Data Model (CDM) cohorts following DARWIN EU standards.
+* Maintainer email update note (`gabriel@iomed.health` -> `gabriel.maeztu@iomed.health`).
