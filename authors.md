@@ -11,7 +11,7 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/iomedhealth/omopHeor/blob/main/inst/CITATION)
+[`inst/CITATION`](https://github.com/iomedhealth/omopHeor/blob/v0.8.0/inst/CITATION)
 
 Maeztu, G., Fabiano, G., & Pinedo-Villanueva, R. (2026). omopHeor:
 Health Economics and Outcomes Research Pipeline on OMOP CDM. Developed
