@@ -99,19 +99,31 @@ compile_trajectories <- function(ps_obj) {
     matrices$comparator_transition <- calc_trans(comp_pop)
 
     # Step 3: Aggregate health-state specific costs and standard errors
-    if (!is.null(ps_obj$hcru_obj$costs)) {
+    if (!is.null(ps_obj$hcru_obj$costs) && is.data.frame(ps_obj$hcru_obj$costs)) {
       costs <- ps_obj$hcru_obj$costs
-      if (nrow(costs) > 0 && "total_paid" %in% colnames(costs)) {
+      if (nrow(pop) > 0 && "subject_id" %in% colnames(pop) &&
+          all(c("subject_id", "total_paid") %in% colnames(costs))) {
         if (!"health_state" %in% colnames(costs)) {
-          costs$health_state <- "State_Baseline"
+          costs$health_state <- rep("State_Baseline", nrow(costs))
+        } else {
+          costs$health_state <- dplyr::coalesce(as.character(costs$health_state), "State_Baseline")
         }
 
+        patient_costs <- costs |>
+          dplyr::group_by(.data$subject_id, .data$health_state) |>
+          dplyr::summarise(
+            patient_total = sum(.data$total_paid, na.rm = TRUE),
+            .groups = "drop"
+          )
+
         costs_summary <- as.data.frame(
-          costs |>
-            dplyr::group_by(.data$health_state, .data$subject_id) |>
-            dplyr::summarise(
-              patient_total = sum(.data$total_paid, na.rm = TRUE),
-              .groups = "drop"
+          pop |>
+            dplyr::select("subject_id") |>
+            dplyr::distinct() |>
+            dplyr::left_join(patient_costs, by = "subject_id") |>
+            dplyr::mutate(
+              health_state = dplyr::coalesce(.data$health_state, "State_Baseline"),
+              patient_total = dplyr::coalesce(.data$patient_total, 0)
             ) |>
             dplyr::group_by(.data$health_state) |>
             dplyr::summarise(
